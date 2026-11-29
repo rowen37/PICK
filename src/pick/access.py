@@ -28,6 +28,10 @@ class Distances:
         columns = [self.demand_index[point] for point in point_ids]
         return self.matrix[np.ix_(rows, columns)] if rows else np.full((0, len(columns)), np.inf)
 
+    def submatrix(self, site_ids, point_ids) -> np.ndarray:
+        """Rows for these sites and columns for these demand points, in the given order."""
+        return self._rows(site_ids, point_ids)
+
     def nearest(self, site_ids, point_ids) -> np.ndarray:
         """Distance from each demand point to its nearest of the sites (infinite when there is none)."""
         if not site_ids:
@@ -56,7 +60,8 @@ def available_sites(sites: pd.DataFrame, source: str, window: str | None = None,
     """
     mask = sites["active"].astype(bool) & (sites["source"] == source)
     if window:
-        mask &= sites[f"open_{window}"].fillna(unknown_open).astype(bool).to_numpy()
+        open_flag = sites[f"open_{window}"]
+        mask &= open_flag.where(open_flag.notna(), unknown_open).astype(bool).to_numpy()
     return sites.loc[mask, "site_id"].tolist()
 
 

@@ -65,9 +65,45 @@ Set `CENSUS_API_KEY` in `.env` (gitignored; free key from the [Census API](https
 | `locate` | `src/pick/locate.py` | Population-weighted k-means centres for k = 1..20 under both models, snapped to the nearest existing shop. |
 | `distances` | `src/pick/routing.py` | Sites and demand points snap to the nearest walkable edge (not node); each site is solved once by Dijkstra; distances interpolate along edges, and pairs on the same edge meet along the edge itself. |
 | `validate` | `src/pick/validate.py` | Connectivity inventory, snapping outliers, an independent split-edge reference check of engine distances, detour ratios, baseline coverage, report and figures. |
-| `compare` | `src/pick/locate.py` | Observed networks (USPS, Vinted Go, candidate shops, combinations) and siting models (k-means snapped, k-means ideal, max-coverage) under identical walking distances; coverage curves over k. |
+| `costs` | `src/pick/costs.py` | Doorstep delivery labour scenarios from BLS OES wages; pickup scenarios price resident walking time (value anchored to half the regional mean wage) with doorstep delivery as the fallback for residents beyond reach. |
+| `compare` | `src/pick/locate.py` | Observed networks and four siting models — k-means snapped (naive baseline), p-median on walking distances, greedy max-coverage, and the exact max-coverage MILP — plus a random-selection band, knee detection for k, a k-means seed/n_init stability experiment, richer network metrics, and block-level coverage. |
 
-Unit tests: `PYTHONPATH=src python -m unittest discover -s tests` (44 tests; no pytest dependency).
+Unit tests: `PYTHONPATH=src python -m unittest discover -s tests` (56 tests; no pytest dependency — they cover the query APIs, the hours parsers, the Vinted scrape, and the siting solvers, i.e. the pieces other team members actually call; the routing engine is instead certified by the in-pipeline split-edge reference check).
+
+## Stage framework
+
+**Stage 1 — Area, network, and demand (implemented).** Study boundary and buffer; 2020 Census blocks with group-quarters splits; the walkable street network (sidewalks, crossings, bridges) built from OSM with connectivity inventory; demand points under two population models that reconcile to the Census total.
+
+**Stage 2 — Sites and routing (implemented).** Vinted Go locator scrape (points, weekly hours, operational status); OSM candidate shops routed through building entrances; USPS bootstrap table for manual verification; an edge-snapping routing engine validated against an independent split-edge implementation to 0.000 m.
+
+**Stage 3 — Observed networks and siting models (implemented).** Coverage of USPS, Vinted Go, candidate shops, and combinations at 200/400/800 m across three time windows; four siting models at the observed network's size — k-means snapped (naive baseline), p-median on walking distances, greedy max-coverage, and the exact max-coverage MILP — against a Monte-Carlo random-selection band; knee detection for how many sites the coverage objective would want; a k-means seed/n_init stability experiment; per-block coverage and a who-gains map.
+
+**Stage 4 — Beyond binary coverage and the cost side (implemented, one data gap).** Choice (≥2 sites), gravity-decay access, weekly open-hours exposure (confirmed schedules vs unknown-hours-open), deltas against the USPS baseline; doorstep delivery labour from BLS wages against pickup walking time priced at half the regional mean wage. The one data gap: handoff minutes per parcel are placeholder scenarios until the delivery-time study is read through the library.
+
+**Stage 5 — Next phase (not started).** The shortlist, in the order we would attack it:
+
+1. **USPS manual verification** — `data/sites/usps.csv` needs addresses, Hold-for-Pickup eligibility, and hours checked on the USPS locator; the bootstrap table knowingly includes mis-tagged UPS Stores.
+2. **Replace the handoff-time placeholder** with the published per-stop times from the delivery study cited above.
+3. **Transit-augmented access** — a parcel shop near a trolley stop serves riders beyond its walkshed; treat the network as walk + short transit legs.
+4. **Equity subgroups** — race, age, and income at block-group level (ACS) to report who gains, not just how many.
+5. **Demand heterogeneity** — parcel demand by block from e-commerce intensity proxies rather than headcount.
+6. **Capacity and dynamics** — shop capacity, queueing, and the observed network's churn (shops joining and leaving), from repeated locator scrapes.
+
+## Method choices and rationale
+
+| Choice | Value | Rationale |
+| --- | --- | --- |
+| Walking thresholds | 200 / 400 / 800 m | 800 m ≈ half a mile, the distance Philadelphia's ParkScore analysis treats as a 10-minute walk; 400 m tests a more local trip; 200 m added as a cutoff-sensitivity threshold (README stage 4 asks which gains depend on a specific cutoff). |
+| Same-size k | 17 | The active Vinted Go network size — the only externally anchored scale, and the like-for-like comparison. What the coverage objective itself would ask for comes from knee detection on the k-sweep: `outputs/locate/k_selection.csv`. |
+| k-sweep range | 1..20 | Spans the observed network (17) so its point lies inside the curve. |
+| k-means n_init, seed | 50, 0 | Chosen as reasonable defaults, **not** derived — which is why `outputs/locate/stability.csv` reports the same-sitting coverage across 20 seeds and n_init ∈ {10, 50, 200}. The numbers in the summary are means ± sd, so the comparison does not rest on one lucky initialization. |
+| Why k-means stays | — | k-means minimizes weighted squared Euclidean distance, not walking distance, so it is kept only as the naive baseline this study started from. The objective-aligned version is p-median on the walking-distance matrix; greedy max-coverage optimizes the threshold objective directly; the exact MILP certifies how far greedy is from the true optimum. |
+| Random band | 300 draws per k | Null model: the coverage any k spatially spread shops would achieve. A siting model only earns its keep where it clears this band. |
+| Value of walking time | $16.32/h (±50%) | Half the regional all-occupations mean wage ($32.64/h), the standard way to price personal travel time. |
+| Carrier labour | $28.47/h | BLS OES May 2023 mean hourly wage, Postal Service Mail Carriers, Philadelphia–Camden–Wilmington MSA. |
+| Handoff minutes per parcel | 1 / 2 / 3 min | **Placeholder scenarios** — the delivery-time study cited above is paywalled; read it through the library and update `configs/study_area.json` before publishing. Vinted's per-parcel shop compensation is not public and is excluded from every cost row. |
+
+Stage 5 above lists what is deliberately left out of this round.
 
 ## First-run results (University City)
 
@@ -84,7 +120,8 @@ Unit tests: `PYTHONPATH=src python -m unittest discover -s tests` (44 tests; no 
 | `data/processed/` | Boundary, blocks, network, sites, demand points, distance matrix, and per-step summaries. |
 | `data/sites/usps.csv` | Manual USPS verification table (address, hold-for-pickup, weekly hours, verified flag). |
 | `outputs/validation/` | `report.md`, baseline coverage, reference check, network/site/service-area/detour figures. |
-| `outputs/locate/` | `summary.md`, observed networks vs. siting models, coverage curves, per-point Vinted comparison, map figure. |
+| `outputs/locate/` | `summary.md` (observed networks vs. all siting models, knees, stability, rich metrics), `k_selection.csv` (knee per model/threshold), `stability.csv` (seed/n_init experiment), `random_null.csv` (Monte Carlo band), `network_metrics.csv` (choice, decay, weekly open hours, USPS deltas), `block_coverage.csv` + `fig_block_change.png` (who the Vinted layer adds), coverage curves, per-point Vinted comparison. |
+| `outputs/costs/` | `costs.md`, doorstep labour scenarios, pickup scenarios by network and time window. |
 
 ## Repository layout
 

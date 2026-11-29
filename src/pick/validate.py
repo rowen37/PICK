@@ -207,7 +207,7 @@ def validate(cfg: dict) -> None:
     fig.savefig(out / "fig_snap_offsets.png", dpi=150)
     plt.close(fig)
 
-    fig, axes = plt.subplots(2, 2, figsize=(13, 12))
+    fig, axes = plt.subplots(2, len(cfg["thresholds_m"]), figsize=(4.5 * len(cfg["thresholds_m"]), 12))
     for row_axes, (title, source) in zip(axes, (("USPS", "usps"), ("Vinted Go", "vinted"))):
         ids = access.available_sites(sites, source)
         rows = site_snap.set_index("site_id").loc[ids].reset_index()

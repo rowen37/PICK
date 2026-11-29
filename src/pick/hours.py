@@ -128,5 +128,8 @@ def to_json(schedule: dict | None) -> str:
     return "" if schedule is None else json.dumps({str(day): spans for day, spans in sorted(schedule.items())}, separators=(",", ":"))
 
 
-def from_json(text: str) -> dict | None:
-    return None if not text or text == "nan" else {int(day): [tuple(span) for span in spans] for day, spans in json.loads(text).items()}
+def from_json(text) -> dict | None:
+    """Reverse of `to_json`; NaN from a CSV round-trip also means unknown."""
+    if not isinstance(text, str) or not text or text == "nan":
+        return None
+    return {int(day): [tuple(span) for span in spans] for day, spans in json.loads(text).items()}

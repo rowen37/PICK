@@ -7,8 +7,9 @@ import time
 from . import config
 
 # steps run in this order; `all` expands to the whole list. Siting models run before the
-# distance matrix so that the k-means points are snapped and solved together with the sites.
-STEPS = ("study_area", "network", "sites", "demand", "locate", "distances", "validate", "compare")
+# distance matrix so that the k-means points are snapped and solved together with the sites;
+# costs run before compare so that the comparison summary can quote the cost tables.
+STEPS = ("study_area", "network", "sites", "demand", "locate", "distances", "validate", "costs", "compare")
 
 
 def run_step(name: str, cfg: dict, session, force: bool) -> None:
@@ -41,6 +42,10 @@ def run_step(name: str, cfg: dict, session, force: bool) -> None:
         from . import validate
 
         validate.validate(cfg)
+    elif name == "costs":
+        from . import costs
+
+        costs.build_costs(cfg, session)
     elif name == "compare":
         from . import locate
 
