@@ -1,0 +1,57 @@
+{
+  "study_area": {
+    "name": "University City District",
+    "source": "https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/business_improvement_districts/FeatureServer/0/query",
+    "match_field": "organization",
+    "match_value": "UNIVERSITY CITY DISTRICT"
+  },
+  "crs": "EPSG:26918",
+  "network_buffer_m": 800,
+  "thresholds_m": [400, 800],
+  "time_windows": [
+    {"id": "wed_noon", "label": "Wednesday noon", "weekday": 2, "minute": 720},
+    {"id": "wed_evening", "label": "Wednesday 6 p.m.", "weekday": 2, "minute": 1080},
+    {"id": "sat_noon", "label": "Saturday noon", "weekday": 5, "minute": 720}
+  ],
+  "user_agent": "PICK-pedestrian-pickup-study/0.1 (academic research, University of Pennsylvania; add a contact email before sharing)",
+  "osm": {
+    "api_base": "https://api.openstreetmap.org/api/0.6",
+    "grid_cols": 6,
+    "grid_rows": 5,
+    "max_split_depth": 3,
+    "pause_seconds": 1.0,
+    "bbox_pad_deg": 0.0005
+  },
+  "walk_network": {
+    "drop_indoor": true
+  },
+  "candidate_shops": {
+    "shop": ["supermarket", "convenience", "chemist", "pharmacy"],
+    "amenity": ["pharmacy"]
+  },
+  "demand": {
+    "opa_residential_categories": ["1", "2", "3", "14"],
+    "note": "OPA category codes: 1 single family, 2 multi family, 3 mixed use, 14 apartments >4 units; hotels and vacant land excluded"
+  },
+  "census": {
+    "vintage": 2020,
+    "state_fips": "42",
+    "county_fips": "101",
+    "variables": {
+      "P1_001N": "population_check",
+      "P5_001N": "group_quarters",
+      "P5_008N": "student_housing"
+    }
+  },
+  "vinted_go": {
+    "url": "https://vintedgo.com/en/carrier-locations",
+    "params": {"country": "us", "region": "usa"},
+    "pause_seconds": 1.0,
+    "max_split_depth": 3
+  },
+  "locate": {
+    "k_max": 20,
+    "n_init": 50,
+    "random_state": 0
+  }
+}

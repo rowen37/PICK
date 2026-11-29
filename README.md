@@ -17,8 +17,9 @@ Neighborhood pickup could gradually replace doorstep delivery for small parcels 
 | Data type | Source and use |
 | --- | --- |
 | Study boundary | [OpenDataPhilly](https://opendataphilly.org/datasets/business-improvement-districts/) provides the University City District boundary. |
-| Existing pickup sites | Use the [USPS locator](https://tools.usps.com/locations/home.htm?address=19104) and [USPS pickup rules](https://faq.usps.com/articles/Knowledge/Hold-for-Pickup-Service) to verify locations, eligible services, pickup hours, and published service assignments where available. |
-| Pedestrian network and shops | Query OpenStreetMap through the Overpass API with [OSMnx](https://osmnx.readthedocs.io/en/stable/user-reference.html) for walkable streets, crossings, paths, and candidate supermarkets, convenience stores, and pharmacies. Check opening hours and entrances against public listings or field observations. |
+| Observed pickup network | [Vinted Go](https://vintedgo.com/en/carrier-locations?country=us&region=usa) runs a real shop-based pickup network in the United States (carrier: SpeedX). The public locator page returns each point's name, address, coordinates, operational status, and full weekly business hours, which serves as the observed layer and the comparison size for the siting models. |
+| Postal baseline | Use the [USPS locator](https://tools.usps.com/locations/home.htm?address=19104) and [USPS pickup rules](https://faq.usps.com/articles/Knowledge/Hold-for-Pickup-Service) to verify locations, eligible services, pickup hours, and published service assignments where available. `scripts` bootstraps `data/sites/usps.csv` from OSM post offices for manual verification. |
+| Pedestrian network and shops | Query OpenStreetMap through the Overpass API with [OSMnx](https://osmnx.readthedocs.io/en/stable/user-reference.html) for walkable streets, crossings, paths, and candidate supermarkets, convenience stores, and pharmacies. When Overpass is unavailable, the pipeline downloads the same elements from the main OSM API in tiles and merges them. Check opening hours and entrances against public listings or field observations. |
 | Residential population | Use [2020 Census TIGER/Line blocks](https://www.census.gov/geographies/mapping-files/2020/geo/tiger-line-file.html) for block totals, the [Census P5 table](https://www.census.gov/programs-surveys/decennial-census/about/rdo/summary-files.html) for group quarters counts, and [Philadelphia property assessments](https://data.phila.gov/visualizations/property-assessments/) for geocoded residential properties and livable floor area. |
 | Doorstep delivery benchmarks | Use a [U.S. urban delivery time study](https://www.sciencedirect.com/science/article/pii/S0965856426001151) and [Philadelphia metro postal carrier wages](https://www.bls.gov/oes/2023/may/oes_37980.htm) to estimate the labor required for final handoff. |
 
@@ -43,3 +44,55 @@ All coverage uses **400 m and 800 m of one-way walking distance**. The longer th
 | **4. Combined results** | An interactive change map and linked summary charts with controls for network layer, walking threshold, time window, and population model. | Distinguish gains that persist across scenarios from gains that depend on a specific cutoff, opening schedule, or population model. |
 
 **Team workflow.** Frankie leads data preparation and population allocation. Qiwen leads pedestrian network construction and route validation. Manching leads scenario evaluation, the labor estimate, and the linked charts. The team integrates the maps and charts in a [Quarto site](https://quarto.org/docs/interactive/) and reviews the results together.
+
+## Pipeline
+
+Everything is parameterized by the study-area polygon in `configs/study_area.json`; changing the boundary only requires re-running the steps.
+
+```
+scripts/run.py all                 # or a subset: study_area network sites demand locate distances validate compare
+scripts/run.py network --force    # --force re-downloads cached raw data
+```
+
+Set `CENSUS_API_KEY` in `.env` (gitignored; free key from the [Census API](https://api.census.gov/data/key_signup.html)).
+
+| Step | Module | What it does |
+| --- | --- | --- |
+| `study_area` | `src/pick/study_area.py` | UCD boundary, 800 m walking buffer, 2020 Census blocks (TIGERweb), group-quarters counts (P5). |
+| `network` | `src/pick/network.py` | OSM elements in tiles from the main API when Overpass is down, OSMnx "walk" filter applied on the raw tags, projected graph truncated to the buffer, largest component kept, dropped pieces saved for review. |
+| `sites` | `src/pick/sites.py` | Vinted Go locator scrape (points, weekly hours, operational status), OSM candidate shops and lockers with building-entrance routing locations, USPS bootstrap table, OSM↔Vinted name/address matching. |
+| `demand` | `src/pick/demand.py` | OPA residential properties (categories 1/2/3/14) dissolved by parcel; household population allocated by livable area, group quarters kept at block points; both population models reconcile to the Census total. |
+| `locate` | `src/pick/locate.py` | Population-weighted k-means centres for k = 1..20 under both models, snapped to the nearest existing shop. |
+| `distances` | `src/pick/routing.py` | Sites and demand points snap to the nearest walkable edge (not node); each site is solved once by Dijkstra; distances interpolate along edges, and pairs on the same edge meet along the edge itself. |
+| `validate` | `src/pick/validate.py` | Connectivity inventory, snapping outliers, an independent split-edge reference check of engine distances, detour ratios, baseline coverage, report and figures. |
+| `compare` | `src/pick/locate.py` | Observed networks (USPS, Vinted Go, candidate shops, combinations) and siting models (k-means snapped, k-means ideal, max-coverage) under identical walking distances; coverage curves over k. |
+
+Unit tests: `PYTHONPATH=src python -m unittest discover -s tests` (44 tests; no pytest dependency).
+
+## First-run results (University City)
+
+- Study area: 399 blocks, 53,323 residents (2020), 10,549 in group quarters (mostly student housing); 25 blocks (1,604 residents) fall back to block points for lack of property data; 77% of household population is allocated to 6,451 residential properties.
+- Walk network: 12,086 nodes, 698.8 km of streets (325 km separately mapped sidewalks, 12 km crossings); 90 disconnected pieces (6.2 km) are dropped and listed in the validation report.
+- Sites: 20 Vinted Go points (17 active, 8 inside the boundary), 68 candidate shops, 5 parcel lockers, 9 OSM post offices bootstrapped into `data/sites/usps.csv` **for manual verification** — note that OSM's `amenity=post_office` includes some UPS Stores, which the manual pass should remove or mark.
+- Route validation: engine distances match an independent split-edge shortest-path implementation exactly (110 sampled pairs, max difference 0.000 m); all engine-unreachable pairs are confirmed beyond the 800 m cutoff. Detour ratio (network / straight line) median 1.33, 99th percentile 2.11; the longest detours cross the river and rail corridor near Aldi.
+- Same size, same walking distances (k = 17 active Vinted Go points, parcel model): the observed Vinted Go network covers **25.3%** of residents within 400 m and **82.6%** within 800 m; k-means centres snapped to existing shops cover 67.4% / 99.7%; unconstrained k-means centres 83.0% / 100.0%; greedy max-coverage 74.3% / 99.6% (400 m) — see `outputs/locate/summary.md`.
+
+## Outputs
+
+| Path | Contents |
+| --- | --- |
+| `data/processed/` | Boundary, blocks, network, sites, demand points, distance matrix, and per-step summaries. |
+| `data/sites/usps.csv` | Manual USPS verification table (address, hold-for-pickup, weekly hours, verified flag). |
+| `outputs/validation/` | `report.md`, baseline coverage, reference check, network/site/service-area/detour figures. |
+| `outputs/locate/` | `summary.md`, observed networks vs. siting models, coverage curves, per-point Vinted comparison, map figure. |
+
+## Repository layout
+
+```
+configs/study_area.json   study area, thresholds, time windows, source lists
+src/pick/                one module per pipeline step
+scripts/run.py           pipeline entry point
+tests/                   unit tests (standard library unittest)
+data/                    raw and processed data (gitignored, rebuilt by the pipeline)
+outputs/                 reports and figures (gitignored)
+```

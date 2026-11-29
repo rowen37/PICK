@@ -1,0 +1,15 @@
+# local secrets
+.env
+
+# raw and derived data (rebuild with the pipeline)
+data/raw/
+data/processed/
+cache/
+logs/
+
+# python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+.DS_Store
