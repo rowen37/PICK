@@ -1,0 +1,86 @@
+site_id,name,group,in_study,residents_400m,commercial_pois_300m,kmeans_chosen,also_vinted,residents_per_poi
+shop:node/2182345748,,candidate shop,True,2757.4309706174636,41,False,False,65.65311834803485
+shop:node/10962846401,,candidate shop,True,2621.6417151190353,36,True,False,70.85518148970365
+shop:node/6618653502,,candidate shop,False,0.0,6,False,False,0.0
+shop:node/2247020282,4 Seasons Food Market,candidate shop,False,0.0,56,False,False,0.0
+shop:node/2119806338,46 Mini Mart,candidate shop,False,981.5364666114826,10,False,False,89.23058787377114
+shop:node/12537580014,7-Eleven,candidate shop,True,3437.887313336789,19,True,False,171.89436566683943
+shop:node/1665436766,7-Eleven,candidate shop,True,3217.8323702526104,41,False,False,76.61505643458597
+shop:node/2179184398,7-Eleven,candidate shop,False,0.0,29,False,False,0.0
+shop:way/474961420,7-Eleven,candidate shop,True,2616.2967081142,23,True,False,109.01236283809168
+shop:way/344740402,7-Eleven,candidate shop,True,4913.501812212964,33,True,False,144.51475918273422
+shop:way/979416733,7-Eleven,candidate shop,False,0.0,13,False,False,0.0
+shop:way/1355671042,APlus,candidate shop,True,2882.7988722871,33,False,False,84.78820212609118
+shop:node/9995193085,Acme,candidate shop,True,4769.98894483804,58,False,False,80.8472702514922
+shop:node/2132923251,African Grocery Inc.,candidate shop,True,3140.2403425959674,40,True,False,76.59122786819432
+shop:way/743205234,Aldi,candidate shop,False,58.88046837591955,6,False,False,8.411495482274221
+shop:way/1091278771,Alrayyan Food Market,candidate shop,True,3619.3225791029327,31,False,True,113.10383059696665
+shop:way/1255447601,Aspire Pharmacy,candidate shop,True,4282.752810134624,38,False,False,109.81417461883652
+shop:node/6610166213,Best Care Pharmacy,candidate shop,False,0.0,4,False,False,0.0
+shop:node/6944055411,CVS Pharmacy,candidate shop,False,125.30430663417762,6,True,False,17.900615233453944
+shop:node/2106552031,CVS Pharmacy,candidate shop,True,4269.840622099635,54,True,False,77.63346585635699
+shop:node/8048039956,CVS Pharmacy,candidate shop,True,3356.080936290113,37,False,False,88.31791937605561
+shop:node/2572010835,CVS Pharmacy,candidate shop,True,1352.856691058822,33,False,False,39.78990267820065
+shop:node/3595418884,CVS Pharmacy,candidate shop,True,1350.0,34,False,False,38.57142857142857
+shop:node/6245808286,CVS Pharmacy,candidate shop,False,0.0,42,False,False,0.0
+shop:way/333831790,CVS Pharmacy,candidate shop,False,0.0,17,False,False,0.0
+shop:way/191635615,CVS Pharmacy,candidate shop,True,3750.534157238007,37,False,False,98.69826729573703
+shop:way/1314490228,CVS Pharmacy,candidate shop,False,0.0,14,False,False,0.0
+shop:node/2114069949,Davis Pharmacy,candidate shop,True,3182.8955325916104,44,False,False,70.73101183536912
+shop:node/4635978537,Eight Brothers,candidate shop,False,525.9755520996125,8,False,False,58.44172801106806
+shop:node/12542476952,Fernandez Food Market,candidate shop,False,452.6640651784983,8,False,False,50.29600724205537
+shop:way/1353744785,Five Star Deli,candidate shop,True,2532.6996021609257,12,True,False,194.8230463200712
+shop:node/5589359995,Fu Wah,candidate shop,True,3305.5211043179174,34,True,False,94.44346012336906
+shop:node/6680703345,Giant,candidate shop,False,0.0,13,False,False,0.0
+shop:node/6677737939,Giant,candidate shop,True,3143.62125820105,49,True,False,62.872425164020996
+shop:node/10722831982,Giant,candidate shop,False,0.0,6,False,False,0.0
+shop:node/4684811776,Great Value,candidate shop,False,0.0,1,False,False,0.0
+shop:node/12229802254,Grocery Outlet,candidate shop,True,2858.135561898158,31,False,False,89.31673630931743
+shop:way/474961590,International Food & Spices,candidate shop,True,3186.881985012078,25,False,False,122.57238403892607
+shop:node/5589335551,Jennifer Grocery,candidate shop,True,1740.0307894148618,4,False,False,348.0061578829724
+shop:node/9310696546,Joe's Kwik Marts,candidate shop,False,0.0,4,False,False,0.0
+shop:node/2573928768,Klein's Supermarket,candidate shop,False,0.0,14,False,False,0.0
+shop:way/474960613,Makkah Market,candidate shop,True,3414.7383649958474,37,False,False,89.86153592094335
+shop:way/127091134,Mariposa Food Co-Op,candidate shop,True,2370.0148487312767,31,False,False,74.0629640228524
+shop:way/452087317,Martinez Grocery,candidate shop,True,1198.579173596711,9,True,False,119.85791735967109
+shop:node/666303125,Northside Market,candidate shop,True,4694.173326679567,22,True,False,204.09449246432902
+shop:node/5633016069,Old Nelson,candidate shop,True,3302.0008931856337,39,False,False,82.55002232964084
+shop:node/12272528801,Old Nelson,candidate shop,True,2360.1713788868283,35,False,True,65.56031608018968
+shop:node/13588696140,Old Nelson Food Company,candidate shop,True,209.83347355512143,20,False,False,9.992070169291496
+shop:node/13588696142,Old Nelson Food Company,candidate shop,True,1182.0,12,True,False,90.92307692307692
+shop:node/2151219109,One Stop Fresh Deli,candidate shop,True,2561.631954319975,31,True,False,80.05099857249922
+shop:way/700187068,One Stop Fresh Deli,candidate shop,True,2530.4317419471577,30,False,False,81.62683038539218
+shop:node/6991391859,Rite Aid,candidate shop,False,0.0,4,False,False,0.0
+shop:way/672503494,Rite Aid,candidate shop,False,0.0,4,False,False,0.0
+shop:way/345057820,Rite Aid,candidate shop,False,0.0,3,False,False,0.0
+shop:way/584783621,Salt and Pepper Deli,candidate shop,True,2494.2833168826946,3,True,False,623.5708292206737
+shop:way/191636235,Supremo Foodmarket,candidate shop,True,4118.932845276086,43,False,False,93.61211011991104
+shop:node/6666338233,The Fresh Grocer,candidate shop,False,0.0,8,False,False,0.0
+shop:node/2123741534,Trader Joe's,candidate shop,False,0.0,28,False,False,0.0
+shop:node/13329091036,Trust Deli,candidate shop,False,0.0,6,False,False,0.0
+shop:node/2175209727,Waldy Mini Market,candidate shop,True,2110.516127131652,3,False,False,527.629031782913
+shop:node/10006849491,Walgreens,candidate shop,True,2169.437446734256,39,False,False,54.235936168356396
+shop:node/10983283175,Wallies Food Inc.,candidate shop,False,1147.358352771387,3,False,False,286.83958819284675
+shop:node/3271920514,Wawa,candidate shop,True,3937.8251509344855,8,True,False,437.5361278816095
+shop:node/6587347319,Wawa,candidate shop,False,0.0,17,False,False,0.0
+shop:node/2700422417,Wawa,candidate shop,True,2504.0,51,True,False,48.15384615384615
+shop:node/2164632007,Welcome Snacks,candidate shop,True,2973.784705817113,45,False,False,64.64749360471984
+shop:node/5229243705,Whole Foods Market,candidate shop,False,0.0,18,False,False,0.0
+shop:node/12537264511,eMax Pharmacy,candidate shop,True,1883.2401330655525,28,False,True,64.93931493329491
+vinted:164899,Alrayyan Food Market,Vinted Go (active),True,3632.3533951392715,31,False,False,113.51104359810223
+vinted:145235,Bao Nine,Vinted Go (active),False,0.0,36,False,False,0.0
+vinted:144533,Chopper’s Hatchet House,Vinted Go (active),False,0.0,0,False,False,0.0
+vinted:150368,Ekz Wireless,Vinted Go (active),False,81.17324061278383,8,False,False,9.01924895697598
+vinted:163947,Federal Deli Market Corp,Vinted Go (active),False,0.0,0,False,False,0.0
+vinted:164765,Haraz Coffee House Rittenhouse,Vinted Go (active),False,0.0,32,False,False,0.0
+vinted:147343,Mochiatsu,Vinted Go (active),False,0.0,68,False,False,0.0
+vinted:152833,"Mofongo, Empanada, & Wing Philly",Vinted Go (active),False,0.0,2,False,False,0.0
+vinted:147126,Old Nelson Food Company,Vinted Go (active),True,2332.655478466603,35,False,False,64.7959855129612
+vinted:164555,P&g Customs,Vinted Go (active),False,0.0,2,False,False,0.0
+vinted:165266,Philly Cuts,Vinted Go (active),True,2943.805809369353,30,False,False,94.96147772159203
+vinted:165113,Philly Pretzel Factory,Vinted Go (active),True,1149.8484344830122,23,False,False,47.910351436792176
+vinted:144555,Shear Pandemonium Salon,Vinted Go (active),False,0.0,2,False,False,0.0
+vinted:156466,Sweet Fingers American - African Restaurant Llc,Vinted Go (active),False,0.0,0,False,False,0.0
+vinted:152436,Tea Do,Vinted Go (active),True,2367.243014819903,47,False,False,49.31756280874797
+vinted:149822,Thai Singha House,Vinted Go (active),True,3948.399637790036,57,False,False,68.07585582396614
+vinted:158940,West African Community Center,Vinted Go (active),True,1866.0095404604726,28,False,False,64.3451565676025
