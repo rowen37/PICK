@@ -238,3 +238,14 @@ PYTHONPATH=src python -m unittest discover -s tests   # 56 tests
 
 Runtime on this machine: every step is seconds except `compare` (≈10 min: exact MILP
 sweep + k-means stability experiment).
+
+**The shared data archive beats rerunning.** A dated bundle (pipeline run of 2026-11-29,
+distances matrix included) is attached to the repo release
+[v0.1-data-snapshot-2026-11-29](https://github.com/rowen37/PICK/releases/tag/v0.1-data-snapshot-2026-11-29)
+— download `PICK_shared_data_2026-11-30.tar.gz` (10 MB), unpack at the repo root so it
+creates/overwrites `data/`, and use it for analysis rather than regenerating. Rerunning is
+fully possible — every step is documented above and the only secret is the Census key in
+your own `.env` — but two sources move with time: the Vinted locator (shops join and leave)
+and OSM itself, so a rerun produces a *slightly different* snapshot than the one these
+numbers came from. For comparable results across the team, freeze on the shared bundle;
+treat the network's churn as a discussion point, not as three people's three answers.
