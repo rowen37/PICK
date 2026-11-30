@@ -1,0 +1,5 @@
+model,threshold,Vinted (17 sites),greedy max-coverage: k to match,p-median: k to match,k-means snapped: k to match,random shops (mean): k to match
+block,400,26.4%,3,4,4,10
+block,800,79.2%,4,4,4,12
+parcel,400,25.3%,3,4,4,9
+parcel,800,82.6%,4,4,4,14

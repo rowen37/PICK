@@ -1,0 +1,97 @@
+layer,threshold,model,window,unknown hours,newly_covered_residents
+vinted_go,200,block,any time,open,2589.0
+vinted_go,200,block,any time,closed,2589.0
+vinted_go,200,block,Wednesday noon,open,1787.0
+vinted_go,200,block,Wednesday noon,closed,1787.0
+vinted_go,200,block,Wednesday 6 p.m.,open,2589.0
+vinted_go,200,block,Wednesday 6 p.m.,closed,2589.0
+vinted_go,200,block,Saturday noon,open,1933.0
+vinted_go,200,block,Saturday noon,closed,1933.0
+vinted_go,200,parcel,any time,open,2373.0474997991864
+vinted_go,200,parcel,any time,closed,2373.0474997991864
+vinted_go,200,parcel,Wednesday noon,open,1924.919295773099
+vinted_go,200,parcel,Wednesday noon,closed,1924.919295773099
+vinted_go,200,parcel,Wednesday 6 p.m.,open,2373.0474997991864
+vinted_go,200,parcel,Wednesday 6 p.m.,closed,2373.0474997991864
+vinted_go,200,parcel,Saturday noon,open,2210.177347073719
+vinted_go,200,parcel,Saturday noon,closed,2210.177347073719
+vinted_go,400,block,any time,open,12252.0
+vinted_go,400,block,any time,closed,12252.0
+vinted_go,400,block,Wednesday noon,open,9261.0
+vinted_go,400,block,Wednesday noon,closed,9261.0
+vinted_go,400,block,Wednesday 6 p.m.,open,12252.0
+vinted_go,400,block,Wednesday 6 p.m.,closed,12252.0
+vinted_go,400,block,Saturday noon,open,11261.0
+vinted_go,400,block,Saturday noon,closed,11261.0
+vinted_go,400,parcel,any time,open,11045.785938173922
+vinted_go,400,parcel,any time,closed,11045.785938173922
+vinted_go,400,parcel,Wednesday noon,open,8383.871222757025
+vinted_go,400,parcel,Wednesday noon,closed,8383.871222757025
+vinted_go,400,parcel,Wednesday 6 p.m.,open,11045.785938173922
+vinted_go,400,parcel,Wednesday 6 p.m.,closed,11045.785938173922
+vinted_go,400,parcel,Saturday noon,open,10249.880763217498
+vinted_go,400,parcel,Saturday noon,closed,10249.880763217498
+vinted_go,800,block,any time,open,21543.0
+vinted_go,800,block,any time,closed,21543.0
+vinted_go,800,block,Wednesday noon,open,15077.0
+vinted_go,800,block,Wednesday noon,closed,15077.0
+vinted_go,800,block,Wednesday 6 p.m.,open,21543.0
+vinted_go,800,block,Wednesday 6 p.m.,closed,21543.0
+vinted_go,800,block,Saturday noon,open,21543.0
+vinted_go,800,block,Saturday noon,closed,21543.0
+vinted_go,800,parcel,any time,open,21859.54818315828
+vinted_go,800,parcel,any time,closed,21859.54818315828
+vinted_go,800,parcel,Wednesday noon,open,15813.839036115322
+vinted_go,800,parcel,Wednesday noon,closed,15813.839036115322
+vinted_go,800,parcel,Wednesday 6 p.m.,open,21859.54818315828
+vinted_go,800,parcel,Wednesday 6 p.m.,closed,21859.54818315828
+vinted_go,800,parcel,Saturday noon,open,21859.54818315828
+vinted_go,800,parcel,Saturday noon,closed,21859.54818315828
+candidate_shops,200,block,any time,open,15204.0
+candidate_shops,200,block,any time,closed,15204.0
+candidate_shops,200,block,Wednesday noon,open,15204.0
+candidate_shops,200,block,Wednesday noon,closed,6743.0
+candidate_shops,200,block,Wednesday 6 p.m.,open,15204.0
+candidate_shops,200,block,Wednesday 6 p.m.,closed,6743.0
+candidate_shops,200,block,Saturday noon,open,15204.0
+candidate_shops,200,block,Saturday noon,closed,6743.0
+candidate_shops,200,parcel,any time,open,15832.833918958295
+candidate_shops,200,parcel,any time,closed,15832.833918958295
+candidate_shops,200,parcel,Wednesday noon,open,15832.833918958295
+candidate_shops,200,parcel,Wednesday noon,closed,5846.770935301971
+candidate_shops,200,parcel,Wednesday 6 p.m.,open,15832.833918958295
+candidate_shops,200,parcel,Wednesday 6 p.m.,closed,5846.770935301971
+candidate_shops,200,parcel,Saturday noon,open,15832.833918958295
+candidate_shops,200,parcel,Saturday noon,closed,5846.770935301971
+candidate_shops,400,block,any time,open,34582.0
+candidate_shops,400,block,any time,closed,34582.0
+candidate_shops,400,block,Wednesday noon,open,34582.0
+candidate_shops,400,block,Wednesday noon,closed,19764.0
+candidate_shops,400,block,Wednesday 6 p.m.,open,34582.0
+candidate_shops,400,block,Wednesday 6 p.m.,closed,19764.0
+candidate_shops,400,block,Saturday noon,open,34582.0
+candidate_shops,400,block,Saturday noon,closed,19764.0
+candidate_shops,400,parcel,any time,open,33852.00888095751
+candidate_shops,400,parcel,any time,closed,33852.00888095751
+candidate_shops,400,parcel,Wednesday noon,open,33852.00888095751
+candidate_shops,400,parcel,Wednesday noon,closed,19479.35384194878
+candidate_shops,400,parcel,Wednesday 6 p.m.,open,33852.00888095751
+candidate_shops,400,parcel,Wednesday 6 p.m.,closed,19479.35384194878
+candidate_shops,400,parcel,Saturday noon,open,33852.00888095751
+candidate_shops,400,parcel,Saturday noon,closed,19479.35384194878
+candidate_shops,800,block,any time,open,29424.0
+candidate_shops,800,block,any time,closed,29424.0
+candidate_shops,800,block,Wednesday noon,open,29424.0
+candidate_shops,800,block,Wednesday noon,closed,26979.0
+candidate_shops,800,block,Wednesday 6 p.m.,open,29424.0
+candidate_shops,800,block,Wednesday 6 p.m.,closed,26979.0
+candidate_shops,800,block,Saturday noon,open,29424.0
+candidate_shops,800,block,Saturday noon,closed,26979.0
+candidate_shops,800,parcel,any time,open,28856.036431119493
+candidate_shops,800,parcel,any time,closed,28856.036431119493
+candidate_shops,800,parcel,Wednesday noon,open,28856.036431119493
+candidate_shops,800,parcel,Wednesday noon,closed,26998.1652990633
+candidate_shops,800,parcel,Wednesday 6 p.m.,open,28856.036431119493
+candidate_shops,800,parcel,Wednesday 6 p.m.,closed,26998.1652990633
+candidate_shops,800,parcel,Saturday noon,open,28856.036431119493
+candidate_shops,800,parcel,Saturday noon,closed,26998.1652990633
