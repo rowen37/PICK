@@ -134,8 +134,7 @@ def plots(main, nets, p0):
     colors = ["#087f8c", "#253e65", "#d2973b"]
     baseline = evaluate(main[0], p0)["baseline"]
     def save(fig, stem):
-        for ext in ["png", "svg", "pdf"]:
-            fig.savefig(figdir / f"{stem}.{ext}", dpi=190, bbox_inches="tight")
+        fig.savefig(figdir / f"{stem}.png", dpi=190, bbox_inches="tight")
         plt.close(fig)
 
     # Separate accounts are not additive: compensation is excluded from resources.

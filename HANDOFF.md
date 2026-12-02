@@ -14,7 +14,7 @@ point rather than a blank page.
 | 4 + cost side. Labour estimate, cost of pickup, linked charts | **Manching** | Draft implementation exists, this doc §4 |
 
 Everything below runs from one command per step, is parameterized by the study-area polygon
-in `configs/study_area.json`, and has 56 unit tests (`PYTHONPATH=src python -m unittest discover -s tests`).
+in `configs/study_area.json`, and has 83 unit tests (`PYTHONPATH=src python -m unittest discover -s tests`).
 
 ---
 
@@ -50,7 +50,7 @@ Three layers, one unified table `data/processed/sites.csv` (+ GeoPackage):
 
 | Layer | Count | Notes |
 | --- | --- | --- |
-| Vinted Go (observed) | 20 points, **17 active, 8 inside the boundary** | Scraped from the public locator: name, address, coordinates, operational status, **full weekly business hours** — no manual verification needed. OSM matching by name/address decides whether the routing location is a mapped building entrance. |
+| Vinted Go (observed) | 20 points, **17 active (7 inside the boundary, 10 outside)**; 1 inactive point is also inside | Scraped from the public locator: name, address, coordinates, operational status, **full weekly business hours** — no manual verification needed. OSM matching by name/address decides whether the routing location is a mapped building entrance. |
 | Candidate shops (OSM) | 68 active (35 convenience, 16 supermarket, 11 pharmacy, 6 chemist) | Routed through the building entrance when one is mapped. Hours parsed from OSM `opening_hours` where possible: 29 parsed, 5 unparsed, rest missing. |
 | USPS (baseline) | 9 sites | **Needs manual verification** — see §5. The bootstrap table includes two OSM-mis-tagged UPS Stores. |
 
@@ -97,7 +97,7 @@ exposure (confirmed schedules vs unknown-hours-open). Two findings worth knowing
 you build on them:
 
 - **The observed network sits *below* the random band** (25.3% vs 40.7% ± 6.4%): Vinted's
-  merchant self-selection puts shops on commercial corridors, 9 of 17 outside the boundary
+  merchant self-selection puts shops on commercial corridors, 10 of 17 outside the boundary
   — spatially spread shops would cover more.
 - The k-means-snapped 17 shops and the real 17 shops are **completely disjoint**
   (`share_of_nearest_kept` = 0 in `vinted_points_vs_model.csv`).
@@ -178,7 +178,7 @@ Ideas to take further:
    trips. Worth verifying and framing explicitly.)
 
 Pitfalls: compare like-for-like (same k, same population denominator, same threshold);
-remember 9 of 17 observed points are outside the study boundary (report in-boundary and
+remember 10 of 17 observed points are outside the study boundary (report in-boundary and
 full-network variants); `share_of_nearest_kept` is undefined when a point serves no one.
 
 ## 4. Manching — the cost side
@@ -233,7 +233,7 @@ What to own and improve:
 # one-time: put CENSUS_API_KEY in .env (see §1.1)
 scripts/run.py all          # or any subset of: study_area network sites demand locate distances validate costs compare
 scripts/run.py network --force   # re-download raw OSM
-PYTHONPATH=src python -m unittest discover -s tests   # 56 tests
+PYTHONPATH=src python -m unittest discover -s tests   # 83 tests
 ```
 
 Runtime on this machine: every step is seconds except `compare` (≈10 min: exact MILP

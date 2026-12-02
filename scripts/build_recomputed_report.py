@@ -54,7 +54,7 @@ def main():
         "axes.spines.top":False,"axes.spines.right":False,"axes.spines.left":False,
         "axes.edgecolor":"#cbd5de","grid.color":"#e4e9ed","text.color":"#183444","axes.labelcolor":"#183444"})
     def save(fig,stem):
-        for ext in ["png","svg","pdf"]:fig.savefig(figdir/f"{stem}.{ext}",dpi=190,bbox_inches="tight")
+        fig.savefig(figdir/f"{stem}.png",dpi=190,bbox_inches="tight")
         plt.close(fig)
     fig,axes=plt.subplots(1,2,figsize=(11.8,4.5),layout="constrained")
     x=np.arange(4); bw=.35
