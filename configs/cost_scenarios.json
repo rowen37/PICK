@@ -1,0 +1,172 @@
+{
+  "base_year": 2023,
+  "parameters": {
+    "parcels": {
+      "value": 100,
+      "unit": "parcels per reported comparison",
+      "status": "illustrative",
+      "source": null,
+      "note": "Reporting scale, not measured demand or a forecast. The reference case is illustrative, not empirically most likely."
+    },
+    "carrier_wage": {
+      "value": 28.47,
+      "unit": "USD_2023 per carrier hour",
+      "status": "verified",
+      "source": "https://www.bls.gov/oes/2023/may/oes_37980.htm",
+      "note": "May 2023 Philadelphia-Camden-Wilmington MSA mean hourly wage, Postal Service Mail Carriers, SOC 43-5052. Direct wage benchmark; excludes employer supplementary benefits and is not a carrier-specific contract."
+    },
+    "doorstep_min": {
+      "value": 2,
+      "unit": "carrier minutes per doorstep parcel",
+      "status": "illustrative",
+      "source": null,
+      "note": "Illustrative final service allocation per parcel, not a verified result of the cited 2026 paper. Sensitivity values are 1, 2, 3, and 5 minutes; a multi-parcel stop must not be counted as one parcel."
+    },
+    "pickup_stop_min": {
+      "value": 5,
+      "unit": "carrier minutes per pickup-site stop",
+      "status": "illustrative",
+      "source": null,
+      "note": "Illustrative carrier service time for one consolidated pickup-site stop. Allocate across carrier_batch parcels; excludes driving between stops."
+    },
+    "carrier_batch": {
+      "value": 10,
+      "unit": "parcels per carrier pickup-site stop",
+      "status": "illustrative",
+      "source": null,
+      "note": "Illustrative batch size; not measured Vinted throughput. Converts stop-level pickup service time to a per-parcel allocation."
+    },
+    "shop_wage": {
+      "value": 20,
+      "unit": "USD_2023 per shop staff hour",
+      "status": "illustrative",
+      "source": null,
+      "note": "Illustrative direct shop wage, not an occupation-specific BLS estimate or an observed partner wage. Employer benefits are excluded."
+    },
+    "shop_handling_min": {
+      "value": 0.75,
+      "unit": "shop staff minutes per completed pickup parcel",
+      "status": "illustrative",
+      "source": null,
+      "note": "Illustrative total staff handling allocation across receiving, storing, retrieving, and handoff. No measured Vinted handling-cycle time was verified."
+    },
+    "shop_fee": {
+      "value": 0.5,
+      "unit": "USD_2023 per completed pickup parcel",
+      "status": "illustrative",
+      "source": null,
+      "note": "Normalized illustrative equivalent per completed pickup parcel, NOT an actual Vinted rate or a verified conversion from its per-scan payments. Count as carrier expense/shop revenue; do not add the same transfer to a resource-cost total that already counts shop resources."
+    },
+    "value_time": {
+      "value": 16.32,
+      "unit": "USD_2023 per resident hour",
+      "status": "illustrative",
+      "source": "https://www.bls.gov/oes/2023/may/oes_37980.htm",
+      "note": "Chosen as 50% of the verified $32.64 regional all-occupations mean wage. The multiplier is an assumption, not a DOT calibration. Test 8.16, 16.32, 24.48, and 32.64 USD_2023/hour as sensitivity values, not confidence bounds."
+    },
+    "walk_fraction": {
+      "value": 1,
+      "unit": "fraction of modeled round-trip walking time",
+      "status": "illustrative",
+      "source": null,
+      "note": "Incremental walking share: 1 represents a dedicated trip; 0.25 represents an illustrative detour while linking pickup to another errand. Not an observed behavior share."
+    },
+    "resident_batch": {
+      "value": 1,
+      "unit": "parcels per resident collection trip",
+      "status": "illustrative",
+      "source": null,
+      "note": "Walking and collection time are shared across this many parcels. The two-parcel case is illustrative, not observed local batching."
+    },
+    "collection_min": {
+      "value": 2,
+      "unit": "resident minutes per collection trip",
+      "status": "illustrative",
+      "source": null,
+      "note": "Illustrative time at the pickup site, including waiting and collection, additional to walking. Shared across resident_batch parcels and not reduced by walk_fraction."
+    },
+    "adoption": {
+      "value": 1,
+      "unit": "fraction of modeled eligible parcel demand",
+      "status": "illustrative",
+      "source": null,
+      "note": "Full uptake among modeled eligible demand is an illustrative assumption, not an observed participation rate. Nonadopters retain doorstep delivery."
+    },
+    "fixed_daily": {
+      "value": 0,
+      "unit": "USD_2023 per network per day",
+      "status": "illustrative",
+      "source": null,
+      "note": "Fixed network overhead is excluded in the reference case; zero does not assert that overhead is absent. Separate sensitivity uses $30 per entire network per day, not $30 per shop."
+    },
+    "daily_parcels": {
+      "value": 1000,
+      "unit": "parcels per network per day",
+      "status": "illustrative",
+      "source": null,
+      "note": "Illustrative network throughput used to allocate fixed_daily; not measured Vinted volume or a local demand forecast."
+    }
+  },
+  "scenarios": [
+    {
+      "id": "dedicated",
+      "label": "Dedicated pickup trip (illustrative reference)",
+      "overrides": {"walk_fraction": 1, "resident_batch": 1}
+    },
+    {
+      "id": "linked",
+      "label": "Pickup linked to another errand (illustrative)",
+      "overrides": {"walk_fraction": 0.25, "resident_batch": 1}
+    },
+    {
+      "id": "linked_batched",
+      "label": "Linked errand with two parcels per trip (illustrative)",
+      "overrides": {"walk_fraction": 0.25, "resident_batch": 2}
+    },
+    {
+      "id": "vot_8_16",
+      "label": "Resident time sensitivity: $8.16/hour",
+      "overrides": {"value_time": 8.16}
+    },
+    {
+      "id": "vot_16_32",
+      "label": "Resident time sensitivity: $16.32/hour (reference)",
+      "overrides": {"value_time": 16.32}
+    },
+    {
+      "id": "vot_24_48",
+      "label": "Resident time sensitivity: $24.48/hour",
+      "overrides": {"value_time": 24.48}
+    },
+    {
+      "id": "vot_32_64",
+      "label": "Resident time sensitivity: $32.64/hour",
+      "overrides": {"value_time": 32.64}
+    },
+    {
+      "id": "doorstep_1min",
+      "label": "Doorstep service sensitivity: 1 minute per parcel",
+      "overrides": {"doorstep_min": 1}
+    },
+    {
+      "id": "doorstep_2min",
+      "label": "Doorstep service sensitivity: 2 minutes per parcel (reference)",
+      "overrides": {"doorstep_min": 2}
+    },
+    {
+      "id": "doorstep_3min",
+      "label": "Doorstep service sensitivity: 3 minutes per parcel",
+      "overrides": {"doorstep_min": 3}
+    },
+    {
+      "id": "doorstep_5min",
+      "label": "Doorstep service sensitivity: 5 minutes per parcel",
+      "overrides": {"doorstep_min": 5}
+    },
+    {
+      "id": "overhead_30_daily",
+      "label": "Fixed network overhead illustration: $30/day",
+      "overrides": {"fixed_daily": 30}
+    }
+  ]
+}
