@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An offline scenario calculator for parcel pickup in University City, Philadelphia. Separate provider expenses, resident time, and modeled resource costs.">
+<title>PICK · Cost Explorer</title>
+<style>
+:root{--navy:#153344;--ink:#183b4a;--muted:#5d707b;--teal:#087f83;--teal-pale:#eaf6f3;--blue:#447a9b;--line:#dce5e8;--paper:#fff;--bg:#f2f6f7;--amber:#a96f21;--red:#a44838;--soft-red:#fbf0ec;--shadow:0 6px 28px #17384908}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,select,input{accent-color:var(--teal)}button,a,input,select,summary{-webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:var(--teal);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #58b8ae;outline-offset:3px}h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,4vw,44px);line-height:1.13;letter-spacing:-1.5px;font-weight:730}h2{font-size:19px;letter-spacing:-.35px}h3{font-size:15px}small,.small{font-size:12px;line-height:1.55}.muted{color:var(--muted)}.shell{max-width:1260px;margin:auto;padding:0 34px}.topbar{background:var(--navy);color:#fff}.topbar .shell{display:flex;justify-content:space-between;align-items:center;gap:15px;padding-top:15px;padding-bottom:15px}.brand{font-weight:800;font-size:19px;letter-spacing:3px}.topnote{color:#c7dce2;font-size:12px}.hero{padding:38px 0 26px}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:750;color:var(--teal);margin-bottom:9px}.hero p{max-width:720px;margin-top:13px;font-size:16px;color:var(--muted)}.chiprow{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.chip{padding:5px 10px;border:1px solid #d5e3e5;background:#fff;border-radius:6px;font-size:11px;color:#4e6772;font-weight:600}.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;align-items:start;padding-bottom:28px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}.controls{padding:22px}.panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.textbutton{border:0;background:transparent;color:var(--teal);font-size:12px;font-weight:650;padding:5px 0}.field-label{font-size:12px;font-weight:700;display:block;margin-bottom:7px}.network-select{width:100%;font-size:13px;line-height:1.4;border:1px solid #c7d5dc;border-radius:7px;background:#fff;padding:11px 30px 11px 10px;color:var(--ink)}.preset-title{display:flex;justify-content:space-between;align-items:center;margin-top:21px;margin-bottom:8px}.preset-title .field-label{margin:0}.mode-label{font-size:11px;color:var(--muted)}.presets{display:grid;gap:6px}.preset{background:#f7f9fa;border:1px solid var(--line);text-align:left;padding:9px 11px;border-radius:7px;line-height:1.25;color:var(--ink);font-size:12px}.preset strong{display:block;font-weight:650}.preset span{display:block;margin-top:3px;font-size:11px;color:var(--muted)}.preset[aria-pressed="true"]{background:var(--teal-pale);border-color:#5fa89f;box-shadow:inset 3px 0 var(--teal)}.control-group{border:0;padding:20px 0 0;margin:19px 0 0;border-top:1px solid var(--line);min-width:0}.control-group legend{font-weight:750;font-size:13px;padding:0;float:left;width:100%;margin-bottom:13px}.control{clear:both;margin-bottom:15px}.control:last-child{margin-bottom:0}.control-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px}.control label{font-size:12px;font-weight:600}.value-input{display:flex;align-items:center;gap:5px;flex-shrink:0}.value-input input{border:1px solid #ccd9de;border-radius:5px;padding:4px 5px;width:65px;color:var(--ink);font-size:12px;text-align:right;background:#fff}.value-input span{font-size:10px;color:var(--muted);min-width:17px}.control input[type=range]{width:100%;height:16px;margin:2px 0 0;cursor:pointer}.control .hint{font-size:10px;color:var(--muted);margin-top:3px}.control select{border:1px solid #ccd9de;border-radius:5px;padding:5px 7px;background:#fff;color:var(--ink);font-size:12px;max-width:150px}.validation{min-height:16px;font-size:11px;color:var(--red);margin-top:5px}.subnote{padding:12px 13px;border-radius:7px;background:#f5f8f9;font-size:11px;color:var(--muted);margin-top:18px}.control-group summary{font-size:13px;font-weight:700;cursor:pointer;margin-bottom:14px}.results{display:grid;gap:18px;min-width:0}.context{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 23px}.context h2{font-size:17px;max-width:440px}.context .small{margin-top:4px}.context-grid{display:flex;gap:24px;margin-top:16px}.context-stat strong{display:block;font-size:22px;font-weight:700;letter-spacing:-.7px;font-variant-numeric:tabular-nums}.context-stat span{display:block;font-size:10px;color:var(--muted);max-width:150px}.context-main{width:100%}.coverage-track{height:6px;background:#e5ecee;border-radius:9px;overflow:hidden;margin-top:15px;position:relative}.coverage-fill{height:100%;background:#9bd0c5}.adoption-fill{height:100%;background:var(--teal);position:absolute;left:0;top:0}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:13px}.metric{padding:19px 21px;min-height:147px}.metric .metric-label{font-size:12px;color:var(--muted);font-weight:650}.metric .value{font-size:32px;font-weight:750;letter-spacing:-1px;line-height:1.2;margin:8px 0 5px;font-variant-numeric:tabular-nums}.metric .foot{font-size:11px;color:var(--muted)}.metric.primary{background:var(--navy);color:#fff;border-color:var(--navy)}.metric.primary .metric-label,.metric.primary .foot{color:#d1e1e6}.metric.primary .value{color:#fff}.change{font-size:11px;margin-top:5px;color:var(--teal);font-weight:650}.change.loss{color:var(--red)}.primary .change{color:#9de0cd}.primary .change.loss{color:#ffc1a5}.chart-panel{padding:23px}.section-note{font-size:12px;color:var(--muted);margin-top:5px}.chart{margin-top:22px;display:grid;gap:17px}.bar-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;gap:10px}.bar-head strong{font-variant-numeric:tabular-nums}.bar-track{height:22px;border-radius:4px;background:#f0f4f5;overflow:hidden}.bar{height:100%;border-radius:4px;min-width:1px;transition:width .18s ease}.bar.baseline{background:#8da1ae}.bar.provider{background:var(--blue)}.bar.resource{background:var(--teal)}.account-note{margin-top:19px;padding:12px 14px;background:var(--teal-pale);border-left:3px solid var(--teal);font-size:12px;line-height:1.55;border-radius:0 5px 5px 0}.thresholds{display:grid;grid-template-columns:1fr 1fr;gap:13px}.threshold{padding:19px 21px}.threshold .number{font-size:28px;letter-spacing:-.7px;font-weight:700;margin:7px 0 5px}.threshold .number span{font-size:13px;letter-spacing:0;color:var(--muted);font-weight:500}.threshold p{font-size:11px;color:var(--muted)}.threshold .interpretation{margin-top:10px;color:var(--ink)}.details-panel{padding:20px 23px}.details-panel summary{font-size:13px;cursor:pointer;font-weight:700}.detail-content{margin-top:15px}.account-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:12px}.account-table th,.account-table td{padding:8px 0;border-bottom:1px solid #edf1f3;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.account-table th:first-child,.account-table td:first-child{text-align:left;white-space:normal;padding-right:14px}.account-table th{font-size:10px;color:var(--muted);font-weight:650}.account-table tr.total{font-weight:750}.account-table tr.total td{border-bottom:0;border-top:1px solid var(--line);padding-top:10px}.formula{font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;background:#f5f8f9;padding:12px 14px;border-radius:6px;overflow-wrap:anywhere;margin:10px 0}.limitations{padding:20px 23px;font-size:12px;color:var(--muted);line-height:1.65}.limitations h2{font-size:14px;color:var(--ink);margin-bottom:8px}.limitations p+p{margin-top:8px}.sources{display:flex;gap:15px;flex-wrap:wrap;font-size:11px;margin-top:13px}.bottom{border-top:1px solid var(--line);padding:20px 0 28px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.bottom-links{display:flex;gap:15px;flex-wrap:wrap}.error-banner{background:#fff0e9;color:#8b382a;border:1px solid #e0a892;border-radius:8px;padding:14px;margin-bottom:18px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.print-button{color:#d1e6eb;border:1px solid #50717f;background:transparent;padding:6px 11px;border-radius:6px;font-size:11px}.live-message{font-size:11px;color:var(--muted)}
+@media(min-width:1050px){.controls{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin;scrollbar-color:#b8cdd2 transparent}}
+@media(max-width:850px){.shell{padding-left:22px;padding-right:22px}.layout{grid-template-columns:295px minmax(0,1fr);gap:15px}.controls{padding:18px}.metric{padding:16px;min-height:155px}.metric .value{font-size:28px}.context-grid{gap:16px}.thresholds{grid-template-columns:1fr}.topnote{display:none}}
+@media(max-width:680px){.shell{padding-left:17px;padding-right:17px}.hero{padding-top:28px}.hero p{font-size:14px}.layout{grid-template-columns:1fr}.controls{position:static}.presets{grid-template-columns:1fr 1fr 1fr}.preset{padding:10px 8px;font-size:11px}.preset span{font-size:10px}.context-grid{justify-content:space-between;gap:14px}.context-stat strong{font-size:21px}.context-stat span{font-size:10px}.metric{min-height:145px}.metrics{gap:10px}.chart-panel,.details-panel,.limitations,.context{padding:19px}.thresholds{grid-template-columns:1fr 1fr}.threshold{padding:16px}.threshold .number{font-size:25px}.account-table{font-size:11px}.account-table th{font-size:9px}}
+@media(max-width:380px){.thresholds{grid-template-columns:1fr}.metric .value{font-size:25px}.metric{padding:13px}.context-grid{gap:8px}.context-stat strong{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+@media print{body{background:#fff;font-size:12px}.shell{padding:0;max-width:none}.topbar{background:#fff;color:var(--navy)}.topbar .shell{padding:0 0 12px;border-bottom:1px solid #bbb}.topnote{color:#666}.print-button,.textbutton,.bottom-links{display:none}.hero{padding:20px 0}.hero h1{font-size:28px}.layout{grid-template-columns:250px 1fr;gap:15px}.controls{position:static;max-height:none;overflow:visible;padding:15px}.panel{box-shadow:none;border:1px solid #ccd7dc;break-inside:avoid}.control input[type=range]{display:none}.control{margin-bottom:9px}.control-group{margin-top:10px;padding-top:10px}.metrics{gap:9px}.metric{padding:13px;min-height:125px}.metric .value{font-size:26px}.primary{print-color-adjust:exact;-webkit-print-color-adjust:exact}.bar{print-color-adjust:exact;-webkit-print-color-adjust:exact}.thresholds{grid-template-columns:1fr}.sources{gap:10px}.bottom{margin-top:15px}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="shell"><div class="brand">PICK<span class="sr-only"> Pedestrian Access to Parcel Pickup</span></div><span class="topnote">University City, Philadelphia · Cost scenario study</span><button class="print-button" id="print-button" type="button">Print this scenario</button></div></div>
+<main class="shell">
+  <header class="hero"><div class="eyebrow">Interactive cost explorer</div><h1>When does pickup pay off?</h1><p>Explore how walking, parcel batching, and shop operations change who bears the cost of neighborhood pickup.</p><div class="chiprow"><span class="chip">Per 100 parcels</span><span class="chip">2023 benchmark dollars</span><span class="chip">Illustrative assumptions</span><span class="chip">Works offline</span><span class="chip" id="basis-badge"></span></div></header>
+  <noscript><div class="error-banner">Enable JavaScript to use the editable calculator. The linked report contains the static results.</div></noscript>
+  <div id="error-banner" class="error-banner" role="alert" hidden></div>
+  <div class="layout">
+    <aside class="panel controls" aria-label="Scenario inputs">
+      <div class="panel-title"><h2>Your scenario</h2><button class="textbutton" id="reset" type="button">Reset all</button></div>
+      <label for="network" class="field-label">Pickup network</label><select class="network-select" id="network"></select>
+      <div class="preset-title"><span class="field-label">Trip pattern</span><span id="mode-label" class="mode-label">Reference</span></div>
+      <div class="presets" aria-label="Trip pattern presets">
+        <button class="preset" data-preset="dedicated" aria-pressed="true" type="button"><strong>Dedicated trip</strong><span>100% walking · 1 parcel</span></button>
+        <button class="preset" data-preset="linked" aria-pressed="false" type="button"><strong>Linked errand</strong><span>25% extra walking · 1 parcel</span></button>
+        <button class="preset" data-preset="linked_batched" aria-pressed="false" type="button"><strong>Linked + batched</strong><span>25% extra walking · 2 parcels</span></button>
+      </div>
+      <div id="controls"></div>
+      <p id="validation" class="validation" role="status" aria-live="polite"></p>
+      <div class="subnote">Presets change only walking share and resident batch size. Every other setting stays as selected. <strong>Reset all</strong> restores the complete illustrative reference.</div>
+    </aside>
+    <section class="results" aria-label="Scenario results">
+      <section class="panel context"><div class="context-main"><div class="eyebrow" style="margin-bottom:5px" id="spatial-heading"></div><h2 id="network-title"></h2><p class="small muted" id="network-kind"></p><div class="context-grid"><div class="context-stat"><strong id="coverage"></strong><span>population within reach</span></div><div class="context-stat"><strong id="pickup-count"></strong><span>pickup parcels / 100</span></div><div class="context-stat"><strong id="walk-time"></strong><span>mean dedicated round trip among covered residents</span></div></div><div class="coverage-track" aria-hidden="true"><div class="coverage-fill" id="coverage-fill"></div><div class="adoption-fill" id="adoption-fill"></div></div><p class="small muted" id="adoption-note" style="margin-top:9px"></p></div></section>
+      <div class="metrics" aria-live="polite" aria-atomic="false">
+        <article class="panel metric"><div class="metric-label">All-doorstep baseline</div><div class="value" id="baseline"></div><div class="foot">Carrier wages for final service only</div><div class="change" id="baseline-hours"></div></article>
+        <article class="panel metric"><div class="metric-label">Provider modeled expense</div><div class="value" id="provider-cost"></div><div class="foot">Carrier wages + shop payment + overhead</div><div class="change" id="provider-change"></div></article>
+        <article class="panel metric"><div class="metric-label">Resident collection time</div><div class="value" id="resident-hours"></div><div class="foot" id="resident-value"></div><div class="change" id="resident-per-trip"></div></article>
+        <article class="panel metric primary"><div class="metric-label">Modeled resource cost</div><div class="value" id="resource-cost"></div><div class="foot">Carrier + shop labor + resident time + overhead</div><div class="change" id="resource-change"></div></article>
+      </div>
+      <section class="panel chart-panel"><h2>Compare the cost accounts</h2><p class="section-note">2023 benchmark USD per 100 parcels. The three rows are alternative accounts.</p><div class="chart" id="comparison-chart" role="img" aria-label="Cost comparison">
+        <div><div class="bar-head"><span>All doorstep</span><strong id="bar-baseline-value"></strong></div><div class="bar-track"><div id="bar-baseline" class="bar baseline"></div></div></div>
+        <div><div class="bar-head"><span>Pickup + fallback: provider expense</span><strong id="bar-provider-value"></strong></div><div class="bar-track"><div id="bar-provider" class="bar provider"></div></div></div>
+        <div><div class="bar-head"><span>Pickup + fallback: modeled resources</span><strong id="bar-resource-value"></strong></div><div class="bar-track"><div id="bar-resource" class="bar resource"></div></div></div>
+      </div><div class="account-note"><strong>Keep the accounts separate.</strong> The shop fee moves money from provider to shop. Resource cost replaces that payment with shop labor and adds resident time. Adding provider expense to resident time would count a different total.</div></section>
+      <div class="thresholds">
+        <section class="panel threshold"><h3>Doorstep break-even</h3><div class="number" id="door-threshold"></div><p>Minutes per doorstep parcel needed for modeled resource equality, with every other setting held fixed.</p><p class="interpretation" id="door-interpretation"></p></section>
+        <section class="panel threshold"><h3>Provider shop-fee ceiling</h3><div class="number" id="fee-threshold"></div><p>Maximum equivalent payment per pickup parcel before provider expense exceeds all doorstep.</p><p class="interpretation" id="fee-interpretation"></p></section>
+      </div>
+      <details class="panel details-panel"><summary>See the cost components</summary><div class="detail-content"><p class="small muted">All costs below cover the same 100 parcels, including doorstep fallback. A dash means excluded from that account.</p><table class="account-table"><thead><tr><th scope="col">Component</th><th scope="col">Provider</th><th scope="col">Resources</th></tr></thead><tbody id="account-body"></tbody></table></div></details>
+      <details class="panel details-panel"><summary>Assumptions and simple formulas</summary><div class="detail-content"><p class="small muted" id="fixed-assumptions"></p><div class="formula">Pickup parcels = 100 × coverage × adoption<br>Resident hours = pickup parcels × (round-trip minutes × walking share + collection minutes) ÷ parcels per trip ÷ 60<br>Pickup carrier wages = pickup parcels × minutes per stop ÷ parcels per carrier stop × hourly wage ÷ 60<br>Allocated overhead = 100 × fixed network cost per day ÷ all study parcels per day</div><p class="small muted">Fallback keeps doorstep service. Adoption is uniform across covered demand. Carrier batches allocate stationary stop work; fractional batches represent an average, not a schedule of actual stops. Network overhead is incurred while the network is open, independently of adoption. All unmeasured operating and behavior inputs are illustrative.</p><div class="formula">Provider expense = carrier wages + shop payment + overhead<br>Resource cost = carrier wages + shop labor + resident time value + overhead<br>Doorstep equality = (pickup carrier cost + shop labor + resident value + allocated overhead) per pickup parcel × 60 ÷ carrier hourly wage<br>Provider fee ceiling = doorstep wages − pickup carrier wages − overhead, all per pickup parcel</div></div></details>
+      <section class="panel limitations"><h2>What these numbers can support</h2><p>This is a partial time-and-cost model, not a quote, a demand forecast, or a full delivery-system cost estimate. Carrier wages use the Philadelphia metro <strong>2023 benchmark of $28.47/hour</strong>; benefits, driving routes, vehicle costs, and several operational effects are outside the model. The shop fee is an illustrative equivalent per completed pickup parcel. <strong>Actual Vinted commission is unverified.</strong></p><p id="spatial-note"></p><p>Resident time values are sensitivity assumptions, not a DOT calibration. DOT's general local-personal benchmark uses household income; its walking-only treatment differs. The accessible material from the delivery paper did not verify PICK's doorstep-minute assumptions.</p><div class="sources"><a href="https://www.bls.gov/oes/2023/may/oes_37980.htm" target="_blank" rel="noopener noreferrer">BLS wage benchmark ↗</a><a href="https://www.transportation.gov/sites/dot.gov/files/docs/2016%20Revised%20Value%20of%20Travel%20Time%20Guidance.pdf" target="_blank" rel="noopener noreferrer">DOT time guidance ↗</a><a href="https://vintedgo.com/en/become-a-partner?country=us&amp;region=usa" target="_blank" rel="noopener noreferrer">Vinted partner terms ↗</a></div></section>
+    </section>
+  </div>
+  <footer class="bottom"><div><strong>PICK</strong> · Pedestrian Access to Parcel Pickup<br><span id="check-status">Checking embedded calculations…</span></div><div class="bottom-links"><a id="report-link" href="PICK_Cost_Final_Report.pdf">Read the final report</a><a href="../../docs/COST_EVIDENCE.md">Evidence and assumptions</a><button class="textbutton" id="download-scenario" type="button">Save scenario as JSON ↓</button></div></footer>
+</main>
+<script id="pick-data" type="application/json">__PICK_DATA__</script>
+<script>
+'use strict';
+const DATA=JSON.parse(document.getElementById('pick-data').textContent);
+const DEFAULTS=DATA.defaults;
+let state={network:DATA.presentation.default_network,parameters:{...DEFAULTS}};
+const el=id=>document.getElementById(id);
+const dollars=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+const number=(n,d=1)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const percent=n=>number(n*100,1)+'%';
+const CONTROL_GROUPS=[
+ {title:'Resident behavior',controls:[
+  {key:'walk_fraction',label:'Extra walking share',unit:'%',min:0,max:100,step:1,scale:100,hint:'Incremental detour / dedicated round-trip walking'},
+  {key:'resident_batch',label:'Parcels per collection trip',options:[1,2],unit:'parcels'},
+  {key:'value_time',label:'Resident time value',unit:'$/h',min:8.16,max:32.64,step:.01,marks:[8.16,16.32,24.48,32.64],hint:'Sensitivity range; not DOT-calibrated'},
+  {key:'adoption',label:'Adoption among covered demand',unit:'%',min:25,max:100,step:1,scale:100,hint:'Applied to eligible demand, not the full population'}]},
+ {title:'Delivery and shop operations',controls:[
+  {key:'doorstep_min',label:'Doorstep service',unit:'min',min:1,max:6,step:.25,hint:'Minutes per doorstep parcel'},
+  {key:'carrier_batch',label:'Carrier parcels per pickup stop',options:[5,10,20],unit:'parcels'},
+  {key:'shop_fee',label:'Equivalent shop fee',unit:'$/pkg',min:0,max:1,step:.01,hint:'Illustrative payment per completed pickup parcel'},
+  {key:'shop_handling_min',label:'Shop handling per parcel',unit:'min',min:.25,max:1.5,step:.05,hint:'Total staff handling allocation per pickup parcel'}]},
+ {title:'Optional network overhead',controls:[
+  {key:'fixed_daily',label:'Fixed network expense',options:[0,30],optionLabels:['Excluded ($0/day)','$30/network/day'],unit:'$/day'},
+  {key:'daily_parcels',label:'All study parcels per day',unit:'pkgs',min:100,max:2000,step:50,hint:'Network throughput for allocating daily overhead'}]}
+];
+const CONTROL_DEFS=Object.fromEntries(CONTROL_GROUPS.flatMap(g=>g.controls.map(c=>[c.key,c])));
+
+function validateParameters(p){
+ for(const [k,v] of Object.entries(p))if(typeof v!=='number'||!Number.isFinite(v)||v<0)throw Error(k+' must be a finite, nonnegative number.');
+ for(const k of ['parcels','carrier_wage','daily_parcels'])if(p[k]<=0)throw Error(k+' must be positive.');
+ for(const k of ['resident_batch','carrier_batch'])if(p[k]<1)throw Error(k+' must be at least one.');
+ for(const k of ['walk_fraction','adoption'])if(p[k]>1)throw Error(k+' cannot exceed one.');
+}
+function evaluate(n,p){
+ validateParameters(p);
+ const pickup_share=n.coverage*p.adoption,pickup_parcels=p.parcels*pickup_share,fallback_parcels=p.parcels-pickup_parcels;
+ const baseline=p.parcels*p.doorstep_min*p.carrier_wage/60;
+ const fallback_carrier_cost=fallback_parcels*p.doorstep_min*p.carrier_wage/60;
+ const pickup_carrier_cost=pickup_parcels*p.pickup_stop_min/p.carrier_batch*p.carrier_wage/60;
+ const carrier_cost=fallback_carrier_cost+pickup_carrier_cost;
+ const resident_hours=pickup_parcels*(n.roundtrip_min*p.walk_fraction+p.collection_min)/p.resident_batch/60;
+ const resident_cost=resident_hours*p.value_time,shop_resource=pickup_parcels*p.shop_handling_min*p.shop_wage/60,shop_compensation=pickup_parcels*p.shop_fee;
+ const fixed_allocated=n.sites>0?p.parcels*p.fixed_daily/p.daily_parcels:0;
+ const provider_cost=carrier_cost+shop_compensation+fixed_allocated,resource_cost=carrier_cost+shop_resource+resident_cost+fixed_allocated;
+ return {baseline,provider_cost,resident_hours,resident_cost,resource_cost,carrier_cost,shop_resource,shop_compensation,fixed_allocated,pickup_parcels,fallback_parcels,provider_savings:baseline-provider_cost,resource_savings:baseline-resource_cost,pickup_share,pickup_carrier_cost,fallback_carrier_cost};
+}
+function breakEven(n,p){
+ const r=evaluate(n,p),count=r.pickup_parcels,door=p.doorstep_min*p.carrier_wage/60,pickup=p.pickup_stop_min/p.carrier_batch*p.carrier_wage/60;
+ const shop=p.shop_handling_min*p.shop_wage/60,resident=(n.roundtrip_min*p.walk_fraction+p.collection_min)/p.resident_batch*p.value_time/60;
+ const fixed_daily=n.sites>0?p.fixed_daily:0,fixed_per_pickup=count>0?r.fixed_allocated/count:null;
+ let required_door=null,max_walk=null,max_fee=null;
+ if(fixed_per_pickup!==null){required_door=(pickup+shop+resident+fixed_per_pickup)*60/p.carrier_wage;const collection=p.collection_min/p.resident_batch*p.value_time/60,walking=n.roundtrip_min/p.resident_batch*p.value_time/60;if(walking>0)max_walk=(door-pickup-shop-collection-fixed_per_pickup)/walking;max_fee=door-pickup-fixed_per_pickup;}
+ const variable_gain=door-pickup-p.shop_fee;
+ let minimum_volume=null,minimum_adoption=null,raw_adoption=null;
+ if(n.coverage>0&&variable_gain>0){raw_adoption=fixed_daily/(p.daily_parcels*n.coverage*variable_gain);if(raw_adoption<=1)minimum_adoption=raw_adoption;if(p.adoption>0)minimum_volume=fixed_daily/(n.coverage*p.adoption*variable_gain);}
+ return {required_doorstep_min_resource:required_door,max_walk_fraction_resource:max_walk,max_shop_fee_provider:max_fee,minimum_daily_volume_provider:minimum_volume,minimum_adoption_provider:minimum_adoption,minimum_adoption_provider_raw:raw_adoption};
+}
+function assertNear(actual,expected,label){if(actual===null&&expected===null)return;if(typeof actual!=='number'||typeof expected!=='number'||!Number.isFinite(actual)||Math.abs(actual-expected)>1e-8*Math.max(1,Math.abs(expected)))throw Error('Calculation check failed: '+label);}
+function runChecks(){for(const c of DATA.checks){const n=DATA.networks.find(n=>n.network===c.network),r=evaluate(n,c.parameters),b=breakEven(n,c.parameters);for(const[k,v]of Object.entries(c.expected))assertNear(r[k],v,c.network+'/'+k);for(const[k,v]of Object.entries(c.break_even))assertNear(b[k],v,c.network+'/'+k);}return DATA.checks.length;}
+function buildControls(){
+ const root=el('controls');
+ for(const group of CONTROL_GROUPS){
+  const fieldset=document.createElement('fieldset');fieldset.className='control-group';const legend=document.createElement('legend');legend.textContent=group.title;fieldset.appendChild(legend);
+  for(const d of group.controls){
+   const wrap=document.createElement('div');wrap.className='control';const head=document.createElement('div');head.className='control-head';
+   const label=document.createElement('label');label.htmlFor='input-'+d.key;label.textContent=d.label;head.appendChild(label);
+   if(d.options){const select=document.createElement('select');select.id='input-'+d.key;select.dataset.key=d.key;for(let i=0;i<d.options.length;i++){const option=document.createElement('option');option.value=d.options[i];option.textContent=d.optionLabels?d.optionLabels[i]:d.options[i]+' '+d.unit;select.appendChild(option);}select.addEventListener('change',()=>setControl(d.key,select.value));head.appendChild(select);wrap.appendChild(head);}
+   else{const box=document.createElement('div');box.className='value-input';const input=document.createElement('input');input.id='input-'+d.key;input.type='number';input.min=d.min;input.max=d.max;input.step=d.step;input.dataset.key=d.key;input.setAttribute('aria-label',d.label+' ('+d.unit+')');input.addEventListener('change',()=>setControl(d.key,input.value));box.appendChild(input);const unit=document.createElement('span');unit.textContent=d.unit;box.appendChild(unit);head.appendChild(box);wrap.appendChild(head);const range=document.createElement('input');range.type='range';range.id='range-'+d.key;range.min=d.min;range.max=d.max;range.step=d.step;range.setAttribute('aria-label',d.label+' slider ('+d.unit+')');range.addEventListener('input',()=>setControl(d.key,range.value));if(d.marks){const list=document.createElement('datalist');list.id='marks-'+d.key;for(const value of d.marks){const o=document.createElement('option');o.value=value;list.appendChild(o);}range.setAttribute('list',list.id);wrap.appendChild(list);}wrap.appendChild(range);}
+   if(d.hint){const hint=document.createElement('div');hint.className='hint';hint.id='hint-'+d.key;hint.textContent=d.hint;wrap.appendChild(hint);head.querySelector('input,select').setAttribute('aria-describedby',hint.id);}
+   fieldset.appendChild(wrap);
+  }root.appendChild(fieldset);
+ }
+}
+function syncControls(){for(const[k,d]of Object.entries(CONTROL_DEFS)){const v=state.parameters[k]*(d.scale||1);el('input-'+k).value=Number(v.toFixed(6));const range=el('range-'+k);if(range)range.value=v;}}
+function setControl(key,raw){
+ const d=CONTROL_DEFS[key],value=Number(raw);
+ if(raw===''||!Number.isFinite(value)||(d.options&&!d.options.includes(value))||(!d.options&&(value<d.min||value>d.max))){el('validation').textContent=d.label+': enter '+(d.options?d.options.join(' or '):d.min+'–'+d.max)+' '+d.unit+'.';syncControls();return;}
+ state.parameters[key]=value/(d.scale||1);el('validation').textContent='';syncControls();render();
+}
+function changeLabel(id,savings){const target=el(id);target.textContent=dollars(Math.abs(savings))+(Math.abs(savings)<1e-9?' difference':savings>=0?' below doorstep':' above doorstep');target.classList.toggle('loss',savings<-1e-9);}
+function tableCell(row,text,header=false){const cell=document.createElement(header?'th':'td');cell.textContent=text;row.appendChild(cell);}
+function render(){
+ const n=DATA.networks.find(n=>n.network===state.network),p=state.parameters,r=evaluate(n,p),b=breakEven(n,p);
+ el('spatial-heading').textContent=DATA.presentation.basis+' · '+n.threshold_m+' m one-way cutoff';
+ el('network-title').textContent=n.label;el('network-kind').textContent=n.network.startsWith('vinted')?'Observed pickup locations; modeled access and parcel allocation.':'Hypothetical participating shops; modeled access and parcel allocation.';
+ el('coverage').textContent=percent(n.coverage);el('pickup-count').textContent=number(r.pickup_parcels,1);el('walk-time').textContent=number(n.roundtrip_min,1)+' min';
+ el('coverage-fill').style.width=(n.coverage*100)+'%';el('adoption-fill').style.width=(r.pickup_share*100)+'%';
+ el('adoption-note').textContent=percent(p.adoption)+' adoption within reach → '+number(r.pickup_parcels,1)+' pickup parcels and '+number(r.fallback_parcels,1)+' doorstep parcels per 100.';
+ el('baseline').textContent=dollars(r.baseline);el('baseline-hours').textContent=number(p.parcels*p.doorstep_min/60,2)+' carrier hours';
+ el('provider-cost').textContent=dollars(r.provider_cost);changeLabel('provider-change',r.provider_savings);
+ el('resident-hours').textContent=number(r.resident_hours,2)+' h';el('resident-value').textContent=dollars(r.resident_cost)+' of resident time at '+dollars(p.value_time)+'/hour';
+ el('resident-per-trip').textContent=number(n.roundtrip_min*p.walk_fraction+p.collection_min,1)+' min / trip · '+p.resident_batch+' parcel'+(p.resident_batch===1?'':'s');
+ el('resource-cost').textContent=dollars(r.resource_cost);changeLabel('resource-change',r.resource_savings);
+ const max=Math.max(r.baseline,r.provider_cost,r.resource_cost)*1.06;
+ for(const[key,value]of [['baseline',r.baseline],['provider',r.provider_cost],['resource',r.resource_cost]]){el('bar-'+key).style.width=(value/max*100)+'%';el('bar-'+key+'-value').textContent=dollars(value);}
+ el('comparison-chart').setAttribute('aria-label','Per 100 parcels: all doorstep '+dollars(r.baseline)+', provider expense '+dollars(r.provider_cost)+', modeled resource cost '+dollars(r.resource_cost)+'.');
+ const required=b.required_doorstep_min_resource,fee=b.max_shop_fee_provider;
+ el('door-threshold').textContent=required===null?'Undefined':number(required,2)+' min';
+ el('door-interpretation').textContent=required===null?'No pickup parcels in this scenario.':(p.doorstep_min>=required?'The selected '+number(p.doorstep_min,2)+' min is at or above this threshold.':'The selected '+number(p.doorstep_min,2)+' min is below this threshold.')+(required>6?' The threshold exceeds the 6-minute control range.':'');
+ el('fee-threshold').textContent=fee===null?'Undefined':dollars(fee);
+ el('fee-interpretation').textContent=fee===null?'No pickup parcels in this scenario.':fee<0?'No nonnegative fee breaks even under these assumptions.':'Selected fee '+dollars(p.shop_fee)+(p.shop_fee<=fee?' is within this ceiling.':' exceeds this ceiling.')+' This is a conditional threshold, not a Vinted rate.';
+ const body=el('account-body');body.replaceChildren();
+ const rows=[['Doorstep fallback wages',r.fallback_carrier_cost,r.fallback_carrier_cost],['Pickup carrier wages',r.pickup_carrier_cost,r.pickup_carrier_cost],['Shop payment (transfer)',r.shop_compensation,null],['Shop staff time',null,r.shop_resource],['Resident time value',null,r.resident_cost],['Allocated network overhead',r.fixed_allocated,r.fixed_allocated],['Total',r.provider_cost,r.resource_cost]];
+ for(const[label,provider,resource]of rows){const row=document.createElement('tr');if(label==='Total')row.className='total';tableCell(row,label);tableCell(row,provider===null?'—':dollars(provider));tableCell(row,resource===null?'—':dollars(resource));body.appendChild(row);}
+ el('fixed-assumptions').textContent='Fixed reference inputs: '+dollars(p.carrier_wage)+'/hour carrier wage; '+dollars(p.shop_wage)+'/hour illustrative shop wage; '+number(p.pickup_stop_min,1)+' minutes per pickup-site stop; '+number(p.collection_min,1)+' collection minutes per resident trip. The selected '+n.threshold_m+' m cutoff and 1.2 m/s walking speed stay fixed for this network option. Doorstep recipient time is set to zero.';
+ let active=null;for(const preset of DATA.presets){if(Object.entries(preset.overrides).every(([k,v])=>p[k]===v))active=preset.id;}
+ for(const button of document.querySelectorAll('[data-preset]'))button.setAttribute('aria-pressed',String(button.dataset.preset===active));
+ el('mode-label').textContent=active?'Trip pattern selected':'Custom pattern';
+ window.PICK_COST_EXPLORER.lastResult={network:n,parameters:{...p},...r,break_even:b};
+}
+function downloadScenario(){const n=DATA.networks.find(n=>n.network===state.network),exported={base_year:DATA.base_year,network:n,parameters:state.parameters,results:evaluate(n,state.parameters),break_even:breakEven(n,state.parameters),provenance:DATA.provenance,note:'Illustrative partial cost scenario, not actual Vinted prices or a demand forecast.'};const blob=new Blob([JSON.stringify(exported,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download='PICK_cost_scenario.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+window.PICK_COST_EXPLORER={data:DATA,state,evaluate,breakEven,runChecks,setControl,render,lastResult:null};
+try{
+ const count=runChecks();
+ el('basis-badge').textContent=DATA.presentation.badge;
+ el('spatial-note').textContent=DATA.presentation.spatial_note;
+ el('report-link').setAttribute('href',DATA.presentation.report);
+ for(const n of DATA.networks){const option=document.createElement('option');option.value=n.network;option.textContent=n.label;el('network').appendChild(option);}
+ el('network').value=state.network;buildControls();syncControls();render();
+ el('network').addEventListener('change',event=>{state.network=event.target.value;render();});
+ for(const button of document.querySelectorAll('[data-preset]'))button.addEventListener('click',()=>{Object.assign(state.parameters,DATA.presets.find(s=>s.id===button.dataset.preset).overrides);el('validation').textContent='';syncControls();render();});
+ el('reset').addEventListener('click',()=>{state.network=DATA.presentation.default_network;state.parameters={...DEFAULTS};el('network').value=state.network;el('validation').textContent='';syncControls();render();});
+ el('print-button').addEventListener('click',()=>window.print());el('download-scenario').addEventListener('click',downloadScenario);
+ el('check-status').textContent='Offline calculation · '+count+' reference cases verified against the report model';
+}catch(error){el('error-banner').hidden=false;el('error-banner').textContent='The calculator could not initialize: '+error.message;el('check-status').textContent='Calculation validation failed';console.error(error);}
+</script>
+</body>
+</html>
