@@ -1,0 +1,37 @@
+network,site_id,lon,lat,name
+vinted_go,vinted:164899,-75.2083885,39.9554573,Alrayyan Food Market
+vinted_go,vinted:145235,-75.1719749,39.9523253,Bao Nine
+vinted_go,vinted:144533,-75.1723881,39.9387346,Chopper’s Hatchet House
+vinted_go,vinted:150368,-75.2035446,39.9637184,Ekz Wireless
+vinted_go,vinted:164891,-75.21129,39.943097,Er Latino Insurance & Multiservices
+vinted_go,vinted:163947,-75.17662,39.9371161,Federal Deli Market Corp
+vinted_go,vinted:164765,-75.1713158,39.951692,Haraz Coffee House Rittenhouse
+vinted_go,vinted:147343,-75.175709,39.9519011,Mochiatsu
+vinted_go,vinted:152833,-75.2279994,39.9541642,"Mofongo, Empanada, & Wing Philly"
+vinted_go,vinted:147126,-75.1945728,39.9558177,Old Nelson Food Company
+vinted_go,vinted:164555,-75.206801,39.9686366,P&g Customs
+vinted_go,vinted:165266,-75.2100827,39.9567408,Philly Cuts
+vinted_go,vinted:165113,-75.1893267,39.9544589,Philly Pretzel Factory
+vinted_go,vinted:144555,-75.2256063,39.9553849,Shear Pandemonium Salon
+vinted_go,vinted:156466,-75.2317371,39.9381354,Sweet Fingers American - African Restaurant Llc
+vinted_go,vinted:152436,-75.1995594,39.9549271,Tea Do
+vinted_go,vinted:149822,-75.200384,39.9552828,Thai Singha House
+vinted_go,vinted:158940,-75.2218393,39.9478604,West African Community Center
+p_median_k_ref,shop:node/2175209727,-75.2177188,39.94536949999999,Waldy Mini Market
+p_median_k_ref,shop:node/6677737939,-75.1919094,39.954824,Giant
+p_median_k_ref,shop:node/5589359995,-75.2169852,39.94835520000001,Fu Wah
+p_median_k_ref,shop:node/9995193085,-75.20282080000001,39.9544621,Acme
+p_median_k_ref,shop:node/12537580014,-75.2142011,39.9559321,7-Eleven
+p_median_k_ref,shop:node/13588696142,-75.183769,39.952570300000005,Old Nelson Food Company
+p_median_k_ref,shop:way/1353744785,-75.2074536009615,39.94822196391207,Five Star Deli
+p_median_k_ref,shop:way/452087317,-75.20192796069313,39.960535022575144,Martinez Grocery
+p_median_k_ref,shop:way/700187068,-75.22087107478086,39.948039258550445,One Stop Fresh Deli
+p_median_k_ref,shop:node/3271920514,-75.1990178,39.95110759999999,Wawa
+p_median_k_ref,shop:node/666303125,-75.1903547,39.9589394,Northside Market
+p_median_k_ref,shop:way/584783621,-75.21374870202482,39.94558155808277,Salt and Pepper Deli
+p_median_k_ref,shop:node/2700422417,-75.1949278,39.9545647,Wawa
+p_median_k_ref,shop:way/1255447601,-75.20965908565222,39.95398481814369,Aspire Pharmacy
+p_median_k_ref,shop:node/10983283175,-75.1887614,39.96338419999999,Wallies Food Inc.
+p_median_k_ref,shop:node/10962846401,-75.2022702,39.95702399999999,nan
+p_median_k_ref,shop:node/12229802254,-75.2090242,39.9566164,Grocery Outlet
+p_median_k_ref,shop:node/2132923251,-75.2136911,39.94911179999999,African Grocery Inc.

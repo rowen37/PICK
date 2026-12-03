@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "currency_label": "illustrative 2023 benchmark USD",
+  "source": {
+    "network_inputs": "outputs/costs_recomputed/network_inputs.csv",
+    "expected_network_inputs_sha256": "fb7b2a2cdd06ce0f9193e3dac4c4d17d104e2d998172621e81ebdb23c5d8e47b",
+    "cost_configuration": "configs/cost_scenarios.json",
+    "status": "derived",
+    "note": "Committed recomputed spatial rows; inherited base cost assumptions, not observed financial records."
+  },
+  "comparison": {
+    "current_network": "vinted_go",
+    "proposed_network": "p_median_k_ref",
+    "model": "parcel",
+    "window": "any time",
+    "hours_policy": "not_applied",
+    "thresholds_m": [
+      400,
+      800
+    ],
+    "expected_current_sites": 18,
+    "expected_proposed_sites": 18,
+    "status": "derived",
+    "note": "Each pair uses the same population model, population total, window and threshold. The proposed 18 are selected by a distance heuristic, not profit optimization. Any-time does not imply continuous opening. Parcel-model weights are population allocations, not measured order demand."
+  },
+  "parameters": {
+    "existing_parcels_per_day": {
+      "value": 1000,
+      "status": "illustrative",
+      "unit": "existing parcels/day",
+      "note": "Equal existing throughput in both networks; not measured demand."
+    },
+    "horizon_days": {
+      "value": 365,
+      "status": "illustrative",
+      "unit": "days",
+      "note": "Constant daily flows; no discounting, tax or ramp-up."
+    },
+    "alpha": {
+      "values": [
+        0,
+        0.5,
+        1
+      ],
+      "status": "illustrative",
+      "unit": "retained fraction of composite provider saving",
+      "note": "Ownership/contract scenarios, not a measured retention rate. Alpha does not multiply new-order net contribution."
+    },
+    "growth_fraction": {
+      "values": [
+        0,
+        0.05,
+        0.1
+      ],
+      "reference": 0,
+      "status": "illustrative",
+      "unit": "genuinely new orders/day divided by existing parcels/day",
+      "note": "Exogenous sensitivity, not an estimated demand response. Existing parcels switched from doorstep to pickup are never new orders. One new modeled order corresponds to one new parcel."
+    },
+    "net_margin_per_new_order": {
+      "values": [
+        0.25,
+        0.5,
+        1
+      ],
+      "status": "illustrative",
+      "unit": "USD_2023 per genuinely new order",
+      "note": "Arbitrary sensitivity values, not platform revenue or fee quotes. Must already net all incremental variable costs, including delivery and shop payments. No additional delivery cost or provider saving is applied to new orders."
+    },
+    "adoption": {
+      "source_parameter": "configs/cost_scenarios.json:parameters.adoption",
+      "status": "illustrative_inherited",
+      "note": "Full uptake of eligible demand in the inherited reference; not observed participation."
+    },
+    "site_fixed_per_day": {
+      "reference": 0,
+      "status": "illustrative",
+      "unit": "USD_2023 per open site/day",
+      "note": "Zero excludes this cost, not evidence it is absent. A common positive per-site rate cancels for 18 versus 18; no fewer-site closure finding is implied."
+    },
+    "incremental_central_fixed_per_day": {
+      "reference": 0,
+      "status": "illustrative",
+      "unit": "USD_2023 per network/day",
+      "note": "Proposed-minus-current central overhead; reference zero excludes added overhead."
+    },
+    "transition_cost_total": {
+      "reference": 0,
+      "status": "illustrative",
+      "unit": "USD_2023 total for the entire horizon",
+      "note": "Explicit total setup/transition cost, charged once. Zero excludes transition cost. Sensitivity values are arbitrary, not vendor quotes; simple payback assumes payment upfront."
+    }
+  },
+  "setup_scenarios": [
+    {
+      "id": "reference_excluded",
+      "label": "Added overhead and transition costs excluded",
+      "status": "illustrative",
+      "site_fixed_per_day": 0,
+      "incremental_central_fixed_per_day": 0,
+      "transition_cost_total": 0
+    },
+    {
+      "id": "setup_10000",
+      "label": "Illustrative total transition cost $10,000",
+      "status": "illustrative",
+      "site_fixed_per_day": 0,
+      "incremental_central_fixed_per_day": 0,
+      "transition_cost_total": 10000
+    },
+    {
+      "id": "overhead_30_setup_10000",
+      "label": "Illustrative added central overhead $30/day and total transition $10,000",
+      "status": "illustrative",
+      "site_fixed_per_day": 0,
+      "incremental_central_fixed_per_day": 30,
+      "transition_cost_total": 10000
+    }
+  ],
+  "worked_example": {
+    "alpha": 0.5,
+    "growth_fraction": 0.05,
+    "net_margin_per_new_order": 0.5,
+    "setup_scenario": "reference_excluded"
+  },
+  "boundaries": [
+    "Actual platform revenue, contractual retention, new-order demand and implementation costs are unknown.",
+    "Existing-variable saving is composite provider cost saving; only alpha times that saving enters the platform account.",
+    "Resident time is not platform cash flow. Shop compensation is already counted once in provider cost; shop resource labor is not added.",
+    "The inherited service-time model excludes vehicle routing and full-system costs. Shorter resident walks do not directly reduce modeled provider costs.",
+    "Coverage gains imply net additional eligibility among existing demand, not measured individual switching or new demand. Aggregate rows cannot identify gross movers or losses of coverage.",
+    "Reference output is conditional operating headroom with costs excluded, not observed profit or an ROI claim."
+  ]
+}
