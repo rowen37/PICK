@@ -19,6 +19,34 @@ STREET_WORDS = {"ave", "avenue", "st", "street", "rd", "road", "blvd", "dr", "dr
 MATCH_RADIUS_M = 100
 USPS_COLUMNS = ["site_id", "name", "address", "lon", "lat", "hold_for_pickup", "hours_source", "verified", "verified_on",
                 "source_url", "notes"] + [f"{day}_{part}" for day in hours.DAYS for part in ("open", "close")]
+# manual hours for candidate shops where OSM has none or a rule the parser defers; the day columns
+# follow the USPS table, and `hours_source`/`source_url` record where each schedule was verified
+SHOP_HOURS_COLUMNS = ["osm_key", "name", "address", "hours_source", "verified", "verified_on", "source_url", "notes"] + [
+    f"{day}_{part}" for day in hours.DAYS for part in ("open", "close")]
+
+
+def read_shop_hours(cfg: dict) -> dict[str, pd.Series]:
+    """Manual candidate-shop schedules keyed by OSM element, from data/sites/shop_hours.csv."""
+    path = cfg["paths"]["sites"] / "shop_hours.csv"
+    if not path.exists():
+        return {}
+    table = pd.read_csv(path, dtype=str).fillna("")
+    config.note(f"loaded manually verified hours for {len(table)} candidate shops from {path.name}")
+    return {row["osm_key"]: row for _, row in table.iterrows()}
+
+
+def shop_schedule(raw_hours: str, manual_row) -> tuple[dict | None, bool]:
+    """Schedule for a candidate shop: OSM hours when they parse, the manual table otherwise.
+
+    Returns (schedule, came_from_manual). An OSM `closed` stays closed — the manual table
+    only fills shops whose hours cannot be read from OSM, it never overrides them.
+    """
+    schedule = hours.parse_opening_hours(raw_hours)
+    from_manual = False
+    if schedule is None and manual_row is not None:
+        schedule = hours.from_day_columns(manual_row) or None
+        from_manual = schedule is not None
+    return schedule, from_manual
 
 
 def read_layer(path, layer: str) -> gpd.GeoDataFrame:
@@ -190,8 +218,17 @@ def _point_detail(text: str, point_id: int) -> dict:
 
 
 def fetch_vinted(cfg: dict, session, area, force: bool = False) -> dict:
-    """Vinted Go points inside the bounding box of a geometry, each with its weekly hours."""
-    path = cfg["paths"]["raw"] / "vinted_go" / f"points_{datetime.now(timezone.utc):%Y-%m-%d}.json"
+    """Vinted Go points inside the bounding box of a geometry, each with its weekly hours.
+
+    With `vinted_go.snapshot` set, exactly that dated capture is used (and a missing file is
+    an error), so re-runs cannot silently move the observed network to a newer fetch and
+    desynchronize it from the precomputed distance matrix.
+    """
+    snapshot = cfg["vinted_go"].get("snapshot")
+    stamp = snapshot or f"{datetime.now(timezone.utc):%Y-%m-%d}"
+    path = cfg["paths"]["raw"] / "vinted_go" / f"points_{stamp}.json"
+    if snapshot and not path.exists() and not force:
+        raise RuntimeError(f"pinned Vinted Go snapshot {path} is missing; fetch it first or clear vinted_go.snapshot")
     if path.exists() and not force:
         payload = json.loads(path.read_text(encoding="utf-8"))
         config.note(f"using cached Vinted Go points fetched {payload['fetched_at']} ({len(payload['points'])} points)")
@@ -327,18 +364,30 @@ def build_sites(cfg: dict, session, force: bool = False) -> None:
         })
 
     sources = {"candidate": "shop", "locker": "locker"}
+    manual = read_shop_hours(cfg)
+    filled = 0
     for _, row in pois[pois["kind"].isin(sources)].iterrows():
         raw_hours = row["opening_hours"]
-        schedule = hours.parse_opening_hours(raw_hours)
+        schedule, from_manual = shop_schedule(raw_hours, manual.get(row["osm_key"]))
         closed = schedule == {} or raw_hours.strip().lower() in {"closed", "off"} or "disused" in row["shop_type"]
+        if from_manual:
+            filled += 1
+            override = manual[row["osm_key"]]
+            hours_source = override["hours_source"] or "manual"
+            hours_status = "verified" if str(override["verified"]).lower() == "true" else "unverified"
+        else:
+            hours_source = "osm" if raw_hours else "none"
+            hours_status = "missing" if not raw_hours else ("osm" if schedule is not None else "unparsed")
         rows.append({
             "site_id": f"{sources[row['kind']]}:{row['osm_key']}", "source": sources[row["kind"]], "name": row["name"],
             "shop_type": row["shop_type"], "address": f"{row['addr:housenumber']} {row['addr:street']}".strip(), "lon": row["route_lon"],
-            "lat": row["route_lat"], "location_source": row["location_source"], "schedule": schedule, "hours_source": "osm" if raw_hours else "none",
-            "hours_status": "missing" if not raw_hours else ("osm" if schedule is not None else "unparsed"),
+            "lat": row["route_lat"], "location_source": row["location_source"], "schedule": schedule, "hours_source": hours_source,
+            "hours_status": hours_status,
             "active": not closed and row["access"] != "private", "brand": row["brand"], "osm_key": row["osm_key"],
             "match_quality": "", "point_type": "",
         })
+    if manual:
+        config.note(f"manual hours filled the gap for {filled} of {len(manual)} listed shops (OSM hours stay authoritative)")
 
     sites = pd.DataFrame(rows)
     geometry = gpd.GeoSeries.from_xy(sites["lon"], sites["lat"], crs=4326).to_crs(crs)

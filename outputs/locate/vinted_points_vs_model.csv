@@ -4,7 +4,7 @@ vinted:164899,Alrayyan Food Market,True,True,True,True,True,supermarket,name+add
 vinted:145235,Bao Nine,False,True,True,True,True,,,0.0,,1007.8086009576607,908.7195044982825
 vinted:144533,Chopper’s Hatchet House,False,True,True,True,True,,,0.0,,1817.5192904310975,1771.0169580282752
 vinted:150368,Ekz Wireless,False,True,True,True,True,,,1624.8139250313734,0.0,379.34284662265446,659.3071884859959
-vinted:164891,Er Latino Insurance & Multiservices,True,False,True,False,True,,,3363.4061637149152,0.0,346.6448236756308,305.2708802970209
+vinted:164891,Er Latino Insurance & Multiservices,True,False,True,False,True,,,0.0,,346.6448236756308,305.2708802970209
 vinted:163947,Federal Deli Market Corp,False,True,True,True,True,,,0.0,,1820.737500032392,1794.9728880926034
 vinted:164765,Haraz Coffee House Rittenhouse,False,True,True,True,True,,,0.0,,1068.2036383415941,969.90554735852
 vinted:147343,Mochiatsu,False,True,True,True,True,restaurant,address,1027.0,0.0,692.475120402448,594.5284493312164
@@ -16,6 +16,6 @@ vinted:165113,Philly Pretzel Factory,True,True,True,True,True,fast_food,name+add
 vinted:144555,Shear Pandemonium Salon,False,True,True,False,True,,,1829.7219069513476,0.0,763.7306668278823,565.5121530051737
 vinted:156466,Sweet Fingers American - African Restaurant Llc,False,True,True,True,True,,,0.0,,1442.1262369087724,1503.1318134400892
 vinted:152436,Tea Do,True,True,True,True,True,cafe,name,784.4000499774386,0.0,221.11130312918985,297.11409182442515
-vinted:149822,Thai Singha House,True,True,False,True,False,restaurant,name,6731.855077566117,0.0,181.96469680859025,303.2999420176866
+vinted:149822,Thai Singha House,True,True,False,True,False,restaurant,name+address,6731.855077566117,0.0,181.96469680859025,303.2999420176866
 vinted:144614,The Royal India Cuisine,False,False,False,True,False,,,0.0,,918.803411657697,837.677067455537
-vinted:158940,West African Community Center,True,True,False,True,True,restaurant,address,6164.681565312099,0.0,89.15879847774139,284.9549154373289
+vinted:158940,West African Community Center,True,True,False,True,True,restaurant,address,6727.135797072324,0.0,89.15879847774139,284.9549154373289

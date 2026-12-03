@@ -1,8 +1,22 @@
 """Tests for the Vinted Go page parsing and OSM name/address matching."""
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
-from pick.sites import _address_key, _flight_array, _flight_text, _point_detail, _same_name
+import pandas as pd
+
+from pick.sites import _address_key, _flight_array, _flight_text, _point_detail, _same_name, read_shop_hours, shop_schedule
+
+
+def manual_row(**overrides):
+    """A shop_hours.csv row as build_sites sees it: blanks are closed days."""
+    row = {f"{day}_{part}": "" for day in
+           ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday") for part in ("open", "close")}
+    row.update({"osm_key": "node/1", "name": "", "address": "", "hours_source": "official",
+                "verified": "true", "source_url": "https://example.com", "notes": ""})
+    row.update(overrides)
+    return row
 
 
 def chunk(text: str) -> str:
@@ -61,6 +75,60 @@ class MatchingTests(unittest.TestCase):
     def test_same_name_ignores_stopwords(self):
         self.assertFalse(_same_name("The Shop", "The Store"))
         self.assertTrue(_same_name("Alrayyan Food Market", "Alrayyan Market"))
+
+
+class ShopScheduleTests(unittest.TestCase):
+    """The manual table fills exactly the hours OSM cannot provide; it never overrides OSM."""
+
+    def test_parseable_osm_hours_win(self):
+        schedule, from_manual = shop_schedule("Mo-Fr 09:00-17:00", manual_row())
+        self.assertEqual({day: [(540, 1020)] for day in range(5)}, schedule)
+        self.assertFalse(from_manual)
+
+    def test_missing_osm_hours_take_the_manual_table(self):
+        schedule, from_manual = shop_schedule("", manual_row(monday_open="08:00", monday_close="20:00",
+                                                             saturday_open="09:00", saturday_close="18:00"))
+        self.assertEqual([(480, 1200)], schedule[0])
+        self.assertEqual([(540, 1080)], schedule[5])
+        self.assertNotIn(6, schedule)  # blank day: closed, not unknown
+        self.assertTrue(from_manual)
+
+    def test_unparsed_osm_rule_takes_the_manual_table(self):
+        schedule, from_manual = shop_schedule("Mo-Su 00:00-00:00", manual_row(
+            **{f"{day}_{part}": value for day in
+               ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+               for part, value in (("open", "00:00"), ("close", "24:00"))}))
+        self.assertEqual([(0, 1440)], schedule[3])  # a 24/7 shop entered as 00:00-24:00
+        self.assertTrue(from_manual)
+
+    def test_osm_closed_stays_closed(self):
+        schedule, from_manual = shop_schedule("closed", manual_row(monday_open="08:00", monday_close="20:00"))
+        self.assertEqual({}, schedule)
+        self.assertFalse(from_manual)
+
+    def test_blank_manual_row_leaves_hours_unknown(self):
+        schedule, from_manual = shop_schedule("", manual_row())
+        self.assertIsNone(schedule)
+        self.assertFalse(from_manual)
+
+    def test_no_manual_row(self):
+        self.assertEqual({day: [(540, 1020)] for day in range(5)}, shop_schedule("Mo-Fr 09:00-17:00", None)[0])
+        self.assertIsNone(shop_schedule("", None)[0])
+
+
+class ReadShopHoursTests(unittest.TestCase):
+    def test_missing_file_is_an_empty_table(self):
+        self.assertEqual({}, read_shop_hours({"paths": {"sites": Path("/nonexistent")}}))
+
+    def test_rows_are_keyed_by_osm_element(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "shop_hours.csv"
+            pd.DataFrame([manual_row(osm_key="node/7", name="CVS"),
+                          manual_row(osm_key="way/9", name="Aldi", verified="false")]).to_csv(path, index=False)
+            manual = read_shop_hours({"paths": {"sites": Path(folder)}})
+        self.assertEqual({"node/7", "way/9"}, set(manual))
+        self.assertEqual("CVS", manual["node/7"]["name"])
+        self.assertEqual("false", manual["way/9"]["verified"])
 
 
 if __name__ == "__main__":

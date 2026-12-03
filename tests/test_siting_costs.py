@@ -111,5 +111,30 @@ class CostTests(unittest.TestCase):
         self.assertAlmostEqual(188.89, row["total_cost_usd_central"], places=1)
 
 
+class SnappedShopsTests(unittest.TestCase):
+    def setUp(self):
+        self.ideal = pd.DataFrame({
+            "site_id": ["c1", "c2"], "model": "parcel", "k": 2,
+            "x": [0.0, 10.0], "y": [0.0, 0.0], "nearest_shop_id": ["s1", "s2"],
+        })
+        self.sites = pd.DataFrame({
+            "site_id": ["s1", "s2", "s3"], "x": [1.0, 9.0, 100.0], "y": [0.0, 0.0, 100.0],
+        })
+
+    def test_any_time_pool_snaps_like_the_precomputed_columns(self):
+        self.assertEqual(["s1", "s2"], locate.snapped_shops_in(self.ideal, "parcel", 2, ["s1", "s2", "s3"], self.sites))
+
+    def test_restricted_pool_resnaps_to_nearest_open_shop(self):
+        # the nearest shop of cluster 2 is closed in this window: its centre moves to s1
+        self.assertEqual(["s1"], locate.snapped_shops_in(self.ideal, "parcel", 2, ["s1"], self.sites))
+
+    def test_far_away_shop_host_both_centres_once(self):
+        self.assertEqual(["s3"], locate.snapped_shops_in(self.ideal, "parcel", 2, ["s3"], self.sites))
+
+    def test_empty_pool_or_missing_centres(self):
+        self.assertEqual([], locate.snapped_shops_in(self.ideal, "parcel", 2, [], self.sites))
+        self.assertEqual([], locate.snapped_shops_in(self.ideal, "parcel", 3, ["s1"], self.sites))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -89,6 +89,20 @@ def snapped_shops(ideal: pd.DataFrame, model: str, k: int) -> list[str]:
     return ideal[(ideal["model"] == model) & (ideal["k"] == k)]["nearest_shop_id"].drop_duplicates().tolist()
 
 
+def snapped_shops_in(ideal: pd.DataFrame, model: str, k: int, available: list[str], sites: pd.DataFrame) -> list[str]:
+    """Existing shops nearest to the k ideal points, restricted to a candidate pool.
+
+    The any-time siting reads `nearest_shop_id` from ideal_points.csv; for a time window the
+    pool is only the shops open then, so every centre re-snaps to its nearest open shop.
+    """
+    centers = ideal[(ideal["model"] == model) & (ideal["k"] == k)]
+    shops = sites[sites["site_id"].isin(available)]
+    if not len(centers) or not len(shops):
+        return []
+    tree = cKDTree(shops[["x", "y"]].to_numpy())
+    return shops.iloc[tree.query(centers[["x", "y"]].to_numpy())[1]]["site_id"].drop_duplicates().tolist()
+
+
 def p_median(distances: access.Distances, candidates: list[str], point_ids: list[str], weight: np.ndarray,
              k: int, penalty_m: float) -> list[str]:
     """Greedy-then-swap k sites (existing shops) minimizing population-weighted walking distance.
@@ -140,6 +154,10 @@ def exact_max_coverage(distances: access.Distances, candidates: list[str], point
         return [], 0.0
     reach = reach[:, columns]
     covered_weight = weight[columns]
+    # Collapse demand points covered by the exact same subset of candidate sites (mathematically identical MILP).
+    unique_reach, inverse = np.unique(reach.T, axis=0, return_inverse=True)
+    reach = unique_reach.T
+    covered_weight = np.bincount(inverse, weights=covered_weight)
     n_sites, n_points = reach.shape
     k = min(k, n_sites)
     objective = np.concatenate([np.zeros(n_sites), -covered_weight])  # milp minimizes
@@ -151,7 +169,10 @@ def exact_max_coverage(distances: access.Distances, candidates: list[str], point
         sparse.csr_matrix(np.concatenate([np.ones(n_sites), np.zeros(n_points)])[None, :]),
         [k], [k],
     )
-    result = milp(objective, integrality=np.ones(n_sites + n_points), bounds=Bounds(0, 1),
+    # Only site variables need integrality: for any binary x, maximizing positive-weighted y_j
+    # subject to 0 <= y_j <= 1 and y_j <= sum_{i covers j} x_i forces every optimal y_j to {0, 1}.
+    integrality = np.concatenate([np.ones(n_sites), np.zeros(n_points)])
+    result = milp(objective, integrality=integrality, bounds=Bounds(0, 1),
                   constraints=[constraint_covered, constraint_count])
     if not result.success:
         raise RuntimeError(f"exact max-coverage MILP failed: {result.message}")
@@ -179,20 +200,23 @@ def kmeans_stability(cfg: dict, distances: access.Distances, demand: pd.DataFram
     across seeds, the reported k-means numbers are not an artifact of one lucky initialization.
     """
     locate = cfg["locate"]
+    raw_seeds = locate["stability_seeds"]
+    seeds = list(raw_seeds) if isinstance(raw_seeds, (list, tuple)) else list(range(int(raw_seeds)))
+    shops = shops.reset_index(drop=True)
     tree = cKDTree(shops[["x", "y"]].to_numpy())
     rows = []
     for model, points in demand.groupby("model"):
         xy, weight = points[["x", "y"]].to_numpy(), points["weight"].to_numpy()
         point_ids = points["point_id"].tolist()
         for k in locate["stability_k_values"]:
-            for seed in range(locate["stability_seeds"]):
+            for seed in seeds:
                 labels = KMeans(n_clusters=k, n_init=locate["n_init"], random_state=seed).fit_predict(xy, sample_weight=weight)
                 centers = np.array([np.average(xy[labels == cluster], axis=0, weights=weight[labels == cluster]) for cluster in range(k)])
                 shops_k = shops.loc[tree.query(centers)[1], "site_id"].drop_duplicates().tolist()
                 stats = access.coverage(distances, shops_k, points, thresholds)
                 rows.append({"model": model, "k": k, "seed": seed, "n_init": locate["n_init"], "effective_sites": len(shops_k), **stats})
         for n_init in locate["n_init_values"]:  # does a heavier search change the answer?
-            for seed in range(5):
+            for seed in seeds:
                 labels = KMeans(n_clusters=locate["stability_k_values"][-1], n_init=n_init, random_state=seed).fit_predict(xy, sample_weight=weight)
                 centers = np.array([np.average(xy[labels == cluster], axis=0, weights=weight[labels == cluster]) for cluster in range(labels.max() + 1)])
                 shops_k = shops.loc[tree.query(centers)[1], "site_id"].drop_duplicates().tolist()
@@ -202,13 +226,19 @@ def kmeans_stability(cfg: dict, distances: access.Distances, demand: pd.DataFram
 
 
 def compare(cfg: dict) -> None:
-    """Compare observed networks with the four siting models, with the parameter evidence."""
+    """Compare observed networks with the four siting models, with the parameter evidence.
+
+    The siting models solve once on all active candidate shops (the "any time" rows) and again
+    for each configured time window on the shops open at that moment, so `siting_models.csv`,
+    `coverage_curves.csv`, and `random_null_windows.csv` carry a window column.
+    """
     processed = cfg["paths"]["processed"]
     out = cfg["paths"]["outputs"] / "locate"
     out.mkdir(parents=True, exist_ok=True)
     thresholds = cfg["thresholds_m"]
     locate = cfg["locate"]
     rng = np.random.default_rng(locate["random_state"])
+    rng_windows = np.random.default_rng(locate["random_state"] + 1)  # separate stream: any-time band stays reproducible
     sites = pd.read_csv(processed / "sites.csv")
     ideal = pd.read_csv(processed / "ideal_points.csv")
     demand = pd.read_csv(processed / "demand_points.csv")
@@ -232,54 +262,66 @@ def compare(cfg: dict) -> None:
     rich.to_csv(out / "network_metrics.csv", index=False)
 
     all_open = access.available_sites(sites, "shop")
-    model_rows, random_rows, curve_rows, p_median_by_model = [], [], [], {}
+    model_rows, random_rows, curve_rows, window_random_rows, p_median_by_model = [], [], [], [], {}
+    windows = [None] + cfg["time_windows"]
     for model, points in demand.groupby("model"):
         point_ids = points["point_id"].tolist()
         weight = points["weight"].to_numpy()
         config.note(f"siting models for population model {model!r}")
         for k in range(1, locate["k_max"] + 1):
-            p_median_ids = p_median(distances, all_open, point_ids, weight, k, 2 * max(thresholds))
-            p_median_by_model.setdefault(model, {})[k] = p_median_ids
-            for window in [None] + cfg["time_windows"]:
-                open_shops = access.available_sites(sites, "shop", window["id"] if window else None)
+            for window in windows:
+                window_id = window["id"] if window else None
+                open_shops = access.available_sites(sites, "shop", window_id)
                 window_label = window["id"] if window else "any time"
+                # each model re-solves on the shops open at this moment, so a window with
+                # earlier closing times can relocate the network, not just shrink it
+                p_median_ids = p_median(distances, open_shops, point_ids, weight, k, 2 * max(thresholds))
+                if window is None:
+                    p_median_by_model.setdefault(model, {})[k] = p_median_ids
+                snapped = snapped_shops(ideal, model, k) if window is None else snapped_shops_in(ideal, model, k, open_shops, sites)
                 choices = (
-                    ("kmeans_snapped", [s for s in snapped_shops(ideal, model, k) if s in open_shops]),
+                    ("kmeans_snapped", snapped),
                     ("kmeans_ideal", ideal[(ideal["model"] == model) & (ideal["k"] == k)]["site_id"].tolist()),
-                    ("p_median", [s for s in p_median_ids if s in open_shops]),
+                    ("p_median", p_median_ids),
                 )
                 for name, site_ids in choices:
                     stats = access.coverage(distances, site_ids, points, thresholds)
                     row = {"model": model, "siting": name, "k": k, "threshold": None, "window": window_label, **stats}
                     model_rows.append(row)
-                    if window is None:
-                        curve_rows.append({**row, "sites": ";".join(site_ids)})
+                    curve_rows.append({**row, "sites": ";".join(site_ids)})
                 for threshold in thresholds:
                     best = max_coverage(distances, open_shops, point_ids, weight, threshold, min(k, len(open_shops)))
                     stats = access.coverage(distances, best, points, thresholds)
                     row = {"model": model, "siting": "max_coverage", "k": k, "threshold": threshold, "window": window_label, **stats}
                     model_rows.append(row)
-                    if window is None:
-                        curve_rows.append({**row, "sites": ";".join(best)})
+                    curve_rows.append({**row, "sites": ";".join(best)})
+                if window is not None and k == k_ref:
+                    # the window-conditional random null at the comparison k; kept in its own
+                    # file so the any-time band (random_null.csv) keeps its original schema
+                    for threshold in thresholds:
+                        mean, std = random_band(distances, open_shops, point_ids, weight, threshold, k, locate["random_null_draws"], rng_windows)
+                        window_random_rows.append({"model": model, "k": k, "threshold": threshold, "window": window_label, "mean": mean, "std": std})
             for threshold in thresholds:
                 mean, std = random_band(distances, all_open, point_ids, weight, threshold, k, locate["random_null_draws"], rng)
                 random_rows.append({"model": model, "k": k, "threshold": threshold, "mean": mean, "std": std})
-            exact_ks = range(1, locate["k_max"] + 1) if model == "parcel" else [k_ref]
+        exact_ks = range(1, locate["k_max"] + 1) if model == "parcel" else [k_ref]
+        for window in windows:
+            window_id = window["id"] if window else None
+            window_shops = all_open if window is None else access.available_sites(sites, "shop", window_id)
+            window_label = window["id"] if window else "any time"
             for threshold in thresholds:
-                for ke in exact_ks:
-                    chosen, optimum = exact_max_coverage(distances, all_open, point_ids, weight, threshold, ke)
+                for ke in (exact_ks if window is None else [k_ref]):
+                    chosen, optimum = exact_max_coverage(distances, window_shops, point_ids, weight, threshold, ke)
                     stats = access.coverage(distances, chosen, points, thresholds)
-                    row = {"model": model, "siting": "exact_max_coverage", "k": ke, "threshold": threshold, "window": "any time",
+                    row = {"model": model, "siting": "exact_max_coverage", "k": ke, "threshold": threshold, "window": window_label,
                            **stats, "optimum_weight": optimum}
                     model_rows.append(row)
                     curve_rows.append({**row, "sites": ";".join(chosen)})
-        for window in [None] + cfg["time_windows"]:
+        for window in windows:
             window_id = window["id"] if window else None
-            for name, site_ids in (("vinted_go", observed["vinted_go"][window_id]), ("kmeans_snapped", snapped_shops(ideal, model, k_ref)),
-                                   ("kmeans_ideal", ideal[(ideal["model"] == model) & (ideal["k"] == k_ref)]["site_id"].tolist()),
-                                   ("p_median", p_median_by_model[model][k_ref])):
-                stats = access.coverage(distances, site_ids, points, thresholds)
-                model_rows.append({"model": model, "siting": name, "k": k_ref, "threshold": None, "window": window_id or "any time", **stats})
+            stats = access.coverage(distances, observed["vinted_go"][window_id], points, thresholds)
+            model_rows.append({"model": model, "siting": "vinted_go", "k": k_ref, "threshold": None,
+                               "window": window_id or "any time", **stats})
 
     models = pd.DataFrame(model_rows)
     # rows without a threshold objective carry None, which would force the column to float and
@@ -289,6 +331,7 @@ def compare(cfg: dict) -> None:
     pd.DataFrame(curve_rows).to_csv(out / "coverage_curves.csv", index=False)
     randoms = pd.DataFrame(random_rows)
     randoms.to_csv(out / "random_null.csv", index=False)
+    pd.DataFrame(window_random_rows).to_csv(out / "random_null_windows.csv", index=False)
 
     config.note("finding knees on the coverage curves")
     knees = _knee_table(models, thresholds)
@@ -305,7 +348,8 @@ def compare(cfg: dict) -> None:
     _point_comparison(distances, sites, ideal, demand, k_ref).to_csv(out / "vinted_points_vs_model.csv", index=False)
     _map_figure(cfg, sites, ideal, demand, k_ref, out / "vinted_vs_kmeans.png")
     _curve_figure(models, randoms, table, k_ref, out / "coverage_curves.png", max(thresholds))
-    _summary(cfg, table, rich, models, randoms, knees, stability, k_ref, out / "summary.md")
+    window_randoms = pd.read_csv(out / "random_null_windows.csv")
+    _summary(cfg, table, rich, models, randoms, window_randoms, knees, stability, k_ref, out / "summary.md")
 
 
 def _rich_metrics(cfg, distances, sites, demand, observed) -> pd.DataFrame:
@@ -407,9 +451,10 @@ def _point_comparison(distances, sites, ideal, demand, k_ref) -> pd.DataFrame:
     reference_model = "parcel"
     points = demand[demand["model"] == reference_model]
     vinted = sites[sites["source"] == "vinted"].reset_index(drop=True)
+    active_vinted_ids = vinted.loc[vinted["active"].astype(bool), "site_id"].tolist()
     chosen = snapped_shops(ideal, reference_model, k_ref)
     centers = ideal[(ideal["model"] == reference_model) & (ideal["k"] == k_ref)]
-    nearest_vinted = pd.Series(distances.nearest_site(vinted["site_id"].tolist(), points["point_id"].tolist()), index=points.index)
+    nearest_vinted = pd.Series(distances.nearest_site(active_vinted_ids, points["point_id"].tolist()), index=points.index)
     nearest_model = pd.Series(distances.nearest_site(chosen, points["point_id"].tolist()), index=points.index)
     weight = points["weight"].to_numpy()
     tree_shop, tree_center = cKDTree(sites.loc[sites["site_id"].isin(chosen), ["x", "y"]].to_numpy()), cKDTree(centers[["x", "y"]].to_numpy())
@@ -489,7 +534,7 @@ def _curve_figure(models: pd.DataFrame, randoms: pd.DataFrame, table: pd.DataFra
     plt.close(fig)
 
 
-def _summary(cfg, table, rich, models, randoms, knees, stability, k_ref, path) -> None:
+def _summary(cfg, table, rich, models, randoms, window_randoms, knees, stability, k_ref, path) -> None:
     """Compact markdown comparison with the parameter evidence behind the siting models."""
     thresholds = cfg["thresholds_m"]
     anchor = [t for t in thresholds if t >= 400]
@@ -526,14 +571,46 @@ def _summary(cfg, table, rich, models, randoms, knees, stability, k_ref, path) -
                 row = fixed.loc[(model, siting, threshold)]
                 lines.append(f"| {siting} (objective {threshold:.0f} m) | {model} | {row['sites']} | "
                              + " | ".join(f"{row[f'covered_{t}']:.1%}" for t in anchor) + " |")
-        for threshold in anchor:
-            cells = [f"{randoms[(randoms['model'] == model) & (randoms['threshold'] == t) & (randoms['k'] == k_ref)]['mean'].iloc[0]:.1%}"
-                     f" ± {randoms[(randoms['model'] == model) & (randoms['threshold'] == t) & (randoms['k'] == k_ref)]['std'].iloc[0]:.1%}"
-                     for t in anchor]
-            lines.append(f"| random selection (objective {threshold:.0f} m) | {model} | {k_ref} | " + " | ".join(cells) + " |")
+        cells = [f"{band[(band['model'] == model) & (band['threshold'] == t)]['mean'].iloc[0]:.1%}"
+                 f" ± {band[(band['model'] == model) & (band['threshold'] == t)]['std'].iloc[0]:.1%}"
+                 for t in anchor]
+        lines.append(f"| random selection ({cfg['locate']['random_null_draws']} draws) | {model} | {k_ref} | " + " | ".join(cells) + " |")
     lines += [""]
 
-    lines += ["## 3. How many sites would the coverage objective ask for (knees on the k-sweep)", ""]
+    lines += ["## 3. Same k, re-solved for each time window", "",
+              f"The siting models pick their k = {k_ref} shops again from the candidates open at that moment "
+              "(opening hours completed from official store pages and public listings; OSM hours stay authoritative "
+              "where they parse), so the network can move to different shops when closing times bite. The observed "
+              "networks keep their own hours, and the `candidate_shops` row of section 1 shows how many shops stay "
+              "open in each window. Shops whose hours could not be verified still count as open.", ""]
+    window_labels = [("any time", "any time")] + [(w["id"], w["label"]) for w in cfg["time_windows"]]
+    for model in ("block", "parcel"):
+        same_k = models[(models["model"] == model) & (models["k"] == k_ref)]
+        free = same_k[same_k["threshold"].isna()].set_index(["siting", "window"])
+        fixed = same_k[same_k["threshold"].notna()].set_index(["siting", "window", "threshold"])
+        open_counts = table[(table["model"] == model) & (table["network"] == "candidate_shops")].set_index("window")["sites"]
+        lines += [f"### Population model: {model}", "",
+                  "| Window | Candidate shops open | Vinted Go (observed) | k-means | p-median | max coverage 400 m | exact optimum 400 m | random selection |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+        for window_id, window_label in window_labels:
+            if window_id == "any time":
+                draw = randoms[(randoms["model"] == model) & (randoms["k"] == k_ref) & (randoms["threshold"] == 400)]
+            else:
+                draw = window_randoms[(window_randoms["model"] == model) & (window_randoms["k"] == k_ref)
+                                      & (window_randoms["window"] == window_id) & (window_randoms["threshold"] == 400)]
+            cells = [
+                f"{int(open_counts.get(window_id, 0))}",
+                f"{free.loc[('vinted_go', window_id), 'covered_400']:.1%}",
+                f"{free.loc[('kmeans_snapped', window_id), 'covered_400']:.1%}",
+                f"{free.loc[('p_median', window_id), 'covered_400']:.1%}",
+                f"{fixed.loc[('max_coverage', window_id, 400), 'covered_400']:.1%}",
+                f"{fixed.loc[('exact_max_coverage', window_id, 400), 'covered_400']:.1%}",
+                f"{draw['mean'].iloc[0]:.1%} ± {draw['std'].iloc[0]:.1%}",
+            ]
+            lines.append(f"| {window_label} | " + " | ".join(cells) + " |")
+        lines += [""]
+
+    lines += ["## 4. How many sites would the coverage objective ask for (knees on the k-sweep)", ""]
     for model in ("block", "parcel"):
         part = knees[knees["model"] == model]
         lines += [f"### Population model: {model}", "", "| Siting model | " + " | ".join(f"k* at {t} m" for t in anchor) + " |",
@@ -543,9 +620,11 @@ def _summary(cfg, table, rich, models, randoms, knees, stability, k_ref, path) -
             lines.append(f"| {siting} | " + " | ".join(str(row.get(t, "—")) for t in anchor) + " |")
         lines.append("")
 
-    lines += ["## 4. k-means parameter evidence", "",
-              "Coverage of the snapped k-means siting across initialization seeds (fixed n_init = "
-              f"{cfg['locate']['n_init']}), and across n_init values (5 seeds each). If the spread is small, the "
+    raw_seeds = cfg["locate"]["stability_seeds"]
+    seed_desc = ", ".join(map(str, raw_seeds)) if isinstance(raw_seeds, (list, tuple)) else f"0..{int(raw_seeds) - 1}"
+    lines += ["## 5. k-means parameter evidence", "",
+              f"Coverage of the snapped k-means siting across initialization seeds ({seed_desc}; fixed n_init = "
+              f"{cfg['locate']['n_init']}), and across n_init values (same seeds). If the spread is small, the "
               "reported k-means numbers are not an initialization artifact.", ""]
     seed_rows = stability[stability["n_init"] == cfg["locate"]["n_init"]]
     spread = seed_rows.groupby(["model", "k"]).agg(covered_400_mean=("covered_400", "mean"), covered_400_sd=("covered_400", "std"),
@@ -555,11 +634,17 @@ def _summary(cfg, table, rich, models, randoms, knees, stability, k_ref, path) -
     for _, row in spread.iterrows():
         lines.append(f"| {row['model']} | {row['k']:.0f} | {row['effective_sites_mean']:.1f} | "
                      f"{row['covered_400_mean']:.1%} ± {row['covered_400_sd']:.1%} | {row['covered_800_mean']:.1%} ± {row['covered_800_sd']:.1%} |")
-    n_init_spread = stability.groupby(["model", "n_init"])["covered_400"].mean().groupby("model").agg(["min", "max"])
-    lines += ["", "Mean within-400 m coverage by n_init (5 seeds each): "
+    n_init_k = cfg["locate"]["stability_k_values"][-1]
+    n_init_spread = (
+        stability[stability["k"] == n_init_k]
+        .drop_duplicates(["model", "k", "seed", "n_init"])
+        .groupby(["model", "n_init"])["covered_400"].mean()
+        .groupby("model").agg(["min", "max"])
+    )
+    lines += ["", f"Mean within-400 m coverage at k = {n_init_k} by n_init (seeds {seed_desc}): "
               + "; ".join(f"{model}: {row['min']:.1%}–{row['max']:.1%}" for model, row in n_init_spread.iterrows()) + ".", ""]
 
-    lines += ["## 5. Richer network metrics (parcel model, any time)", "",
+    lines += ["## 6. Richer network metrics (parcel model, any time)", "",
               "Choice is the share with at least two sites in range; newly covered is relative to the USPS baseline; "
               "weekly hours count how long per week an open site stands within range (parsed schedules only, and with "
               "unknown hours assumed open in brackets).", "",
@@ -572,3 +657,4 @@ def _summary(cfg, table, rich, models, randoms, knees, stability, k_ref, path) -
         lines.append(f"| {row['network']} | {row['choice2_400']:.1%} | {row['newly_covered_400']:.0f} | "
                      f"{row['median_saved_m_400']:.0f} | {weekly} | {row[beta_column]:.2f} |")
     lines.append("")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")

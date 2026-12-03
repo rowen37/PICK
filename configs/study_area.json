@@ -63,15 +63,16 @@
     "url": "https://vintedgo.com/en/carrier-locations",
     "params": {"country": "us", "region": "usa"},
     "pause_seconds": 1.0,
-    "max_split_depth": 3
+    "max_split_depth": 3,
+    "snapshot": "2026-11-29"
   },
   "locate": {
     "k_max": 20,
     "n_init": 50,
     "random_state": 0,
-    "stability_seeds": 20,
+    "stability_seeds": [41, 42, 43],
     "stability_k_values": [10, 17],
     "n_init_values": [10, 50, 200],
-    "random_null_draws": 300
+    "random_null_draws": 999
   }
 }

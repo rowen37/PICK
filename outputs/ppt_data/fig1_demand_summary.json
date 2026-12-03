@@ -1,0 +1,16 @@
+{
+  "population": 53323,
+  "weight_total_by_model": {
+    "block": 53323.0,
+    "parcel": 53323.0
+  },
+  "points_by_model": {
+    "parcel": 6567,
+    "block": 399
+  },
+  "property_points": 6451,
+  "group_quarters_at_block_points": 10549,
+  "blocks_falling_back_to_block_point": 25,
+  "population_falling_back_to_block_point": 1604,
+  "share_of_population_on_properties": 0.7721
+}

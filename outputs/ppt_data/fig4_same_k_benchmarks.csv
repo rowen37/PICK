@@ -1,0 +1,11 @@
+scope,label,k,covered_400,covered_800,sd_400
+full_network_k17,Observed Vinted Go (17 active),17,0.2530048505836796,0.8256633441196372,
+full_network_k17,k-means snapped (17 shops),17,0.6743172791563394,0.9970941535286336,
+full_network_k17,Walking p-median (17 shops),17,0.7448353916877077,0.9958683805413504,
+full_network_k17,Greedy max-coverage (17 shops),17,0.7433268183449702,0.9958683805413504,
+full_network_k17,Exact MILP optimum (17 shops),17,0.7475026769440937,0.9958683805413504,
+full_network_k17,Random 17 shops (999 draws),17,0.408118577817559,0.8887853279891748,0.0673475717165232
+in_boundary_k7,Observed Vinted Go (7 in-boundary),7,0.2514825573778814,0.7560157496424675,
+in_boundary_k7,Random 7 in-boundary shops (999 draws),7,0.30179778538779006,0.7789178059519862,0.04694863769144797
+in_boundary_k7,Walking p-median (7 in-boundary),7,0.3867130720738058,0.9834845709910417,
+in_boundary_k7,Greedy max-coverage (7 in-boundary),7,0.47440843845013614,0.878673776695069,
