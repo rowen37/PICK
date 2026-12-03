@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc">
+  <title>University City Pickup Access</title>
+  <meta name="description" content="An interactive research explorer for pedestrian access to parcel pickup in University City, Philadelphia.">
+  <link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+  <main class="workspace">
+    <aside class="research-panel" aria-label="Research controls">
+      <header class="study-header">
+        <p class="location-label">University City · Philadelphia</p>
+        <h1>Neighborhood<br>pickup access</h1>
+        <p class="research-question">Where should pickup sites be located to serve more residents on foot?</p>
+        <dl class="study-facts">
+          <div><dt>Population</dt><dd>53,323</dd></div>
+          <div><dt>Census blocks</dt><dd>399</dd></div>
+        </dl>
+      </header>
+
+      <section class="control-section" aria-labelledby="networkStep">
+        <div class="section-heading"><span>01</span><h2 id="networkStep">Choose a network</h2></div>
+        <div class="segmented" id="analysisMode" role="group" aria-label="Analysis mode">
+          <button type="button" data-value="observed" class="active" aria-pressed="true">Observed</button>
+          <button type="button" data-value="optimized" aria-pressed="false">Optimized</button>
+        </div>
+        <label for="networkSelect">Network scenario</label>
+        <div class="select-wrap">
+          <select id="networkSelect"></select>
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></svg>
+        </div>
+        <p class="field-note" id="networkNote">Evaluate the active Vinted Go network against postal and retail alternatives.</p>
+      </section>
+
+      <section class="control-section" aria-labelledby="assumptionStep">
+        <div class="section-heading"><span>02</span><h2 id="assumptionStep">Set evaluation assumptions</h2></div>
+        <span class="control-label">Population placement</span>
+        <div class="segmented" id="modelControl" role="group" aria-label="Population placement model">
+          <button type="button" data-value="parcel" class="active" aria-pressed="true">Residential parcels</button>
+          <button type="button" data-value="block" aria-pressed="false">Block points</button>
+        </div>
+
+        <span class="control-label">One-way walking threshold</span>
+        <div class="threshold-control" id="thresholdControl" role="group" aria-label="One-way walking threshold">
+          <button type="button" data-value="200" aria-pressed="false"><strong>200 m</strong><small>≈ 2 min</small></button>
+          <button type="button" data-value="400" class="active" aria-pressed="true"><strong>400 m</strong><small>≈ 5 min</small></button>
+          <button type="button" data-value="800" aria-pressed="false"><strong>800 m</strong><small>≈ 10 min</small></button>
+        </div>
+
+        <label for="windowSelect">Opening-hours scenario</label>
+        <div class="select-wrap">
+          <select id="windowSelect" aria-describedby="windowNote">
+            <option value="any time">No hours filter · baseline</option>
+            <option value="wed_noon">Wednesday · 12:00</option>
+            <option value="wed_evening">Wednesday · 18:00</option>
+            <option value="sat_noon">Saturday · 12:00</option>
+          </select>
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m6 8 4 4 4-4"/></svg>
+        </div>
+        <p class="field-note" id="windowNote">Three representative study snapshots; this is not an hourly timeline.</p>
+      </section>
+
+      <section class="control-section model-configuration" id="kGroup" aria-labelledby="modelStep" hidden>
+        <div class="section-heading"><span>03</span><h2 id="modelStep">Configure the model</h2></div>
+        <div class="label-row"><label for="kRange">Number of sites</label><output id="kOutput">17</output></div>
+        <input id="kRange" type="range" min="1" max="20" step="1" value="17">
+        <div class="range-labels"><span>1 site</span><span>10</span><span>20 sites</span></div>
+        <p class="field-note">Seventeen matches the size of the active observed network.</p>
+      </section>
+
+      <button class="play-button" id="playButton" type="button" aria-pressed="false">
+        <svg class="play-icon" aria-hidden="true" viewBox="0 0 20 20"><path d="M7 5.5v9l7-4.5-7-4.5Z"/></svg>
+        <span class="button-label">Cycle through 3 study snapshots</span>
+      </button>
+
+      <footer class="source-note">Sources: 2020 Census, OpenStreetMap, Vinted Go<br>Network distances are calculated up to 800 m.</footer>
+    </aside>
+
+    <section class="map-stage" aria-label="Interactive coverage map">
+      <div class="map-heading">
+        <div>
+          <p class="map-kicker">Block-level population coverage</p>
+          <h2 id="mapTitle">Residents within a 400 m network walk</h2>
+          <p id="mapSubtitle">Vinted Go · residential parcel demand · any time</p>
+        </div>
+        <span class="site-status" id="mapStatus">17 sites open</span>
+      </div>
+
+      <svg id="map" role="img" aria-label="Block-level parcel pickup coverage in University City" viewBox="0 0 1000 760">
+        <defs>
+          <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#cbd5e1" stroke-width="0.7" opacity=".38"/></pattern>
+        </defs>
+        <rect width="1000" height="760" fill="#edf2f5"></rect>
+        <rect width="1000" height="760" fill="url(#grid)"></rect>
+        <g id="viewport">
+          <g id="landuseLayer" class="map-layer"></g>
+          <g id="blockLayer"></g>
+          <path id="buildingLayer" class="buildings map-layer"></path>
+          <path id="roadPath" class="road path map-layer"></path>
+          <path id="roadLocal" class="road local map-layer"></path>
+          <path id="roadMajor" class="road major map-layer"></path>
+          <g id="demandLayer"></g>
+          <g id="boundaryLayer"></g>
+          <g id="siteLayer"></g>
+        </g>
+      </svg>
+
+      <div class="map-toolbar" aria-label="Map layers">
+        <button class="layer-menu-button" id="layerMenuButton" type="button" aria-expanded="false" aria-controls="layerPanel">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m3 6 7-3 7 3-7 3-7-3Zm0 4 7 3 7-3M3 14l7 3 7-3"/></svg>
+          <span>Layers</span>
+        </button>
+        <div class="layer-panel" id="layerPanel" hidden>
+          <div class="layer-panel-heading">
+            <span class="layer-panel-title"><strong>Map layers</strong><small>Research layers stay on top</small></span>
+            <button id="layerPanelClose" type="button" aria-label="Close layers"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
+          </div>
+          <fieldset>
+            <legend>Analysis</legend>
+            <label class="layer-row"><input type="checkbox" data-layer="coverage" checked><i class="layer-swatch coverage-swatch"></i><span><b>Coverage surface</b><small>Block-level result</small></span></label>
+            <label class="layer-row"><input type="checkbox" data-layer="sites" checked><i class="layer-swatch site-swatch"></i><span><b>Pickup sites</b><small>Open in selected window</small></span></label>
+            <label class="layer-row"><input type="checkbox" data-layer="demand"><i class="layer-swatch demand-swatch"></i><span><b>Demand points</b><small>Residential parcel sample</small></span></label>
+            <label class="layer-row"><input type="checkbox" data-layer="boundary" checked><i class="layer-swatch boundary-swatch"></i><span><b>Study boundary</b><small>University City analysis area</small></span></label>
+          </fieldset>
+          <fieldset>
+            <legend>Basemap</legend>
+            <label class="layer-row"><input type="checkbox" data-layer="roads" checked><i class="layer-swatch road-swatch"></i><span><b>Street network</b><small>Roads, service ways, and paths</small></span></label>
+            <label class="layer-row"><input type="checkbox" data-layer="buildings" checked><i class="layer-swatch building-swatch"></i><span><b>Buildings</b><small>Complete OSM footprints</small></span></label>
+            <label class="layer-row"><input type="checkbox" data-layer="landuse" checked><i class="layer-swatch landuse-swatch"></i><span><b>Land use</b><small>Open, civic, residential, and more</small></span></label>
+          </fieldset>
+          <div class="landuse-key" aria-label="Land use colors"><span><i class="open-space"></i>Open space</span><span><i class="civic"></i>Civic</span><span><i class="commercial"></i>Commercial</span><span><i class="water"></i>Water</span></div>
+        </div>
+      </div>
+
+      <div class="zoom-controls" aria-label="Map zoom">
+        <button id="zoomIn" type="button" aria-label="Zoom in"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button>
+        <button id="zoomOut" type="button" aria-label="Zoom out"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
+        <button id="zoomReset" type="button" aria-label="Reset map"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 8.5 10 4l6 4.5V16H4V8.5Z"/></svg></button>
+      </div>
+
+      <div class="legend" aria-label="Block population coverage legend">
+        <strong>Population covered</strong>
+        <span><i class="c0"></i>0%</span><span><i class="c1"></i>1–49%</span><span><i class="c2"></i>50–99%</span><span><i class="c3"></i>100%</span>
+      </div>
+      <div class="map-tooltip" id="tooltip" role="status" hidden></div>
+    </section>
+
+    <aside class="results-panel" aria-label="Scenario results">
+      <header class="results-header">
+        <p class="panel-kicker">Scenario result</p>
+        <span id="scenarioCode">PARCEL · 400 M</span>
+      </header>
+
+      <section class="primary-result" aria-labelledby="coverageLabel">
+        <h2 id="coverageLabel">Population covered</h2>
+        <strong id="coverageMetric">25.3<small>%</small></strong>
+        <div class="metric-bar" aria-hidden="true"><i id="coverageBar"></i></div>
+        <p id="coveragePopulation">13,491 residents are within walking range.</p>
+      </section>
+
+      <dl class="supporting-metrics">
+        <div><dt>Sites open</dt><dd id="siteMetric">17</dd></div>
+        <div><dt>Median walk</dt><dd><span id="distanceMetric">563</span><small>m</small></dd></div>
+      </dl>
+
+      <section class="result-section comparison-section">
+        <div class="result-heading"><h2>Same-size comparison</h2><span>coverage</span></div>
+        <div class="bars" id="comparisonBars"></div>
+      </section>
+
+      <section class="result-section sensitivity-section">
+        <div class="result-heading"><h2>Threshold sensitivity</h2><span>selected network</span></div>
+        <div id="sensitivityRows" class="sensitivity-rows"></div>
+      </section>
+
+      <section class="reading-note">
+        <h2>How to read the map</h2>
+        <p>Block color is the share of residents within the selected network walking distance. Use Layers to separate the analytical result from roads, buildings, and land use.</p>
+      </section>
+
+      <footer class="results-footer"><span id="coordinateReadout">39.952° N · 75.193° W</span><span>EPSG:26918</span></footer>
+    </aside>
+  </main>
+  <script src="app.js?v=6" defer></script>
+</body>
+</html>
