@@ -1,9 +1,10 @@
 # local secrets
 .env
 
-# raw and derived data (rebuild with the pipeline)
-data/raw/
-data/processed/
+# raw and derived pipeline data (rebuilt locally if running code/scripts/run.py)
+code/data/raw/
+code/data/processed/
+code/outputs/
 cache/
 logs/
 

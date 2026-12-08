@@ -1,6 +1,0 @@
-{
-  "original_demand_sha256": "c23c1f5897fc7ae69e110e6a3ac1cd7662d28e44cf42121467b4775937567c7a",
-  "archived_repeat_demand_sha256": "c23c1f5897fc7ae69e110e6a3ac1cd7662d28e44cf42121467b4775937567c7a",
-  "identical": true,
-  "reason": "Capture exact public Carto response and request for provenance; check unchanged matrix inputs."
-}

@@ -1,0 +1,78 @@
+{
+  "study_area": {
+    "name": "University City District",
+    "source": "https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/business_improvement_districts/FeatureServer/0/query",
+    "match_field": "organization",
+    "match_value": "UNIVERSITY CITY DISTRICT"
+  },
+  "crs": "EPSG:26918",
+  "network_buffer_m": 800,
+  "thresholds_m": [200, 400, 800],
+  "metrics": {
+    "decay_betas_per_m": [0.001, 0.0025, 0.005],
+    "walk_speed_m_per_s": 1.2,
+    "unknown_hours_open": true
+  },
+  "costs": {
+    "parcels": 100,
+    "bls_oes": {
+      "source": "BLS OES May 2023, Philadelphia-Camden-Wilmington MSA (oes_37980)",
+      "mail_carrier_mean_hourly_usd": 28.47,
+      "all_occupations_mean_hourly_usd": 32.64,
+      "value_of_time_share_of_mean_wage": 0.5
+    },
+    "doorstep_min_per_parcel": {"low": 1.0, "central": 2.0, "high": 3.0},
+    "doorstep_note": "Minutes per parcel at the door (park, walk, handoff). Placeholder scenarios pending the delivery-time study cited in the README; read it through the library and update the central value. Shop-side compensation (Vinted pays shops per parcel) is not public and is excluded from all cost rows."
+  },
+  "time_windows": [
+    {"id": "wed_noon", "label": "Wednesday noon", "weekday": 2, "minute": 720},
+    {"id": "wed_evening", "label": "Wednesday 6 p.m.", "weekday": 2, "minute": 1080},
+    {"id": "sat_noon", "label": "Saturday noon", "weekday": 5, "minute": 720}
+  ],
+  "user_agent": "PICK-pedestrian-pickup-study/0.1 (academic research, University of Pennsylvania; add a contact email before sharing)",
+  "osm": {
+    "api_base": "https://api.openstreetmap.org/api/0.6",
+    "grid_cols": 6,
+    "grid_rows": 5,
+    "max_split_depth": 3,
+    "pause_seconds": 1.0,
+    "bbox_pad_deg": 0.0005
+  },
+  "walk_network": {
+    "drop_indoor": true
+  },
+  "candidate_shops": {
+    "shop": ["supermarket", "convenience", "chemist", "pharmacy"],
+    "amenity": ["pharmacy"]
+  },
+  "demand": {
+    "opa_residential_categories": ["1", "2", "3", "14"],
+    "note": "OPA category codes: 1 single family, 2 multi family, 3 mixed use, 14 apartments >4 units; hotels and vacant land excluded"
+  },
+  "census": {
+    "vintage": 2020,
+    "state_fips": "42",
+    "county_fips": "101",
+    "variables": {
+      "P1_001N": "population_check",
+      "P5_001N": "group_quarters",
+      "P5_008N": "student_housing"
+    }
+  },
+  "vinted_go": {
+    "url": "https://vintedgo.com/en/carrier-locations",
+    "params": {"country": "us", "region": "usa"},
+    "pause_seconds": 1.0,
+    "max_split_depth": 3,
+    "snapshot": "2026-11-29"
+  },
+  "locate": {
+    "k_max": 20,
+    "n_init": 50,
+    "random_state": 0,
+    "stability_seeds": [41, 42, 43],
+    "stability_k_values": [10, 17],
+    "n_init_values": [10, 50, 200],
+    "random_null_draws": 999
+  }
+}

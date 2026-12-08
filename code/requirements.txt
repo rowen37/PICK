@@ -1,0 +1,11 @@
+# Core dependencies for the PICK spatial & siting pipeline (non-plotting).
+geopandas>=1.1
+networkx>=3.4
+numpy>=1.26
+osmnx>=2.0
+pandas>=2.2
+pyogrio>=0.13
+requests>=2.31
+scikit-learn>=1.4
+scipy>=1.11
+shapely>=2.0

@@ -1,8 +1,0 @@
-network,sites,within 400 m,within 800 m,note
-"Vinted Go, all active",17,25.3%,82.6%,
-"Vinted Go, in-boundary only",7,25.1%,75.6%,the outside points' contribution is the difference
-"Vinted Go, outside-boundary only",10,0.2%,10.3%,
-in-boundary Vinted + 10 planner-chosen shops,17,70.2%,99.6%,"same k: keep the real in-boundary core, re-site the rest"
-"17 planner-chosen shops (greedy, 400 m)",17,74.3%,99.6%,
-"7 planner-chosen in-boundary shops (greedy, 400 m)",7,47.4%,87.9%,same k as the in-boundary Vinted core
-7 random in-boundary shops (mean of 2000),7,30.3%,78.0%,Vinted in-boundary core sits at the 13th percentile

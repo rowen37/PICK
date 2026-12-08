@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f4f6">
+  <title>PICK — PICK a point, PICK up your parcel</title>
+  <meta name="description" content="Pedestrian access to parcel pickup networks in University City, Philadelphia — interactive presentation and map explorer.">
+  <link rel="stylesheet" href="slides/slides.css">
+</head>
+<body>
+  <div class="deck-shell" id="deckShell">
+    <div class="stage-wrap">
+      <main class="deck-stage" id="deckStage" aria-live="polite" aria-label="PICK presentation slides">
+
+        <!-- Slide 1: Cover -->
+        <section class="slide slide-cover is-active" data-slide="1" data-title="PICK — Title">
+          <div class="cover-center">
+            <h1 class="cover-title">PICK</h1>
+            <p class="cover-subtitle">PICK a point, PICK up your parcel</p>
+          </div>
+          <p class="cover-authors">Qiwen Bian, Manching Ho, Frankie Zheng</p>
+        </section>
+
+        <!-- Slide 2: Core Question -->
+        <section class="slide slide-statement" data-slide="2" data-title="Home delivery vs. Pick-up station">
+          <p class="statement-line">
+            <strong>Home delivery</strong> <span class="light">VS</span> <strong>Pick-up station</strong> <span class="light">?</span>
+          </p>
+        </section>
+
+        <!-- Slide 3: Why Pickup -->
+        <section class="slide slide-statement" data-slide="3" data-title="Why parcel pickup">
+          <div class="statement-stack">
+            <p>Cut down <strong>last-mile delivery</strong> trips</p>
+            <p>lower <strong>carbon</strong> emissions</p>
+            <p>cut driver <strong>labor</strong></p>
+          </div>
+        </section>
+
+        <!-- Slide 4: Case Study -->
+        <section class="slide slide-statement" data-slide="4" data-title="Vinted Go x SpeedX">
+          <p class="statement-line">
+            <strong>Vinted Go</strong> <span class="light">x</span> <strong>SpeedX</strong>
+          </p>
+        </section>
+
+        <!-- Slide 5: Population Placement -->
+        <section class="slide slide-figure" data-slide="5" data-title="Population Placement">
+          <header class="slide-head">
+            <h2><strong>Population Placement</strong> <span class="sub">: Census Blocks vs. Real Buildings</span></h2>
+          </header>
+          <figure class="figure-frame">
+            <img src="slides/images/slide05_demand_placement.png" alt="Comparison of residential population placement using Census block centroids versus parcel-level buildings and its effect on 400 m walking coverage sensitivity.">
+          </figure>
+        </section>
+
+        <!-- Slide 6: Study Area Foundation -->
+        <section class="slide slide-figure" data-slide="6" data-title="Study Area Foundation">
+          <header class="slide-head">
+            <h2><strong>Study Area Foundation</strong> <span class="sub">: Walk Network &amp; Real Pickup Sites</span></h2>
+          </header>
+          <figure class="figure-frame">
+            <img src="slides/images/slide06_study_area_base.png" alt="University City pedestrian network with 102 real pickup sites, including USPS counters, Vinted Go shops, and OSM retail candidates." loading="lazy">
+          </figure>
+        </section>
+
+        <!-- Slide 7: Routing Validation -->
+        <section class="slide slide-figure" data-slide="7" data-title="Routing Validation &amp; Detours">
+          <header class="slide-head">
+            <h2><strong>Routing Validation</strong> <span class="sub">&amp;</span> <strong>Real-World Detours</strong></h2>
+          </header>
+          <figure class="figure-frame">
+            <img src="slides/images/slide07_routing_validation.png" alt="Straight-line versus pedestrian network distance scatter plot and detour ratio distribution with a 4.74x rail-barrier detour example." loading="lazy">
+          </figure>
+        </section>
+
+        <!-- Slide 8: Siting Methods -->
+        <section class="slide slide-methods" data-slide="8" data-title="Siting Methods Comparison">
+          <header class="slide-head">
+            <h2><strong>Siting Performance</strong> <span class="sub">vs.</span> <strong>Observed Network</strong></h2>
+          </header>
+          <div class="methods-scores" aria-label="400 m walking coverage at k = 17">
+            <div class="score-row"><span>K-means</span><span class="score-val">67.4%</span></div>
+            <div class="score-row is-highlight"><strong>P-median</strong><strong class="score-val">74.5%</strong></div>
+            <div class="score-row"><span>Greedy max-coverage</span><span class="score-val">74.3%</span></div>
+            <div class="score-row"><span>Exact MILP</span><span class="score-val">74.8%</span></div>
+          </div>
+          <figure class="figure-frame figure-methods">
+            <img src="slides/images/slide08_methods_overview.png" alt="Visual schematic comparing K-means, P-median, Greedy max-coverage, and Exact MILP siting optimization methods." loading="lazy">
+          </figure>
+        </section>
+
+        <!-- Slide 9: Siting Performance Curves -->
+        <section class="slide slide-figure" data-slide="9" data-title="Coverage Curves (k = 1 to 20)">
+          <header class="slide-head">
+            <h2><strong>Siting Performance</strong> <span class="sub">vs.</span> <strong>Observed Network</strong></h2>
+          </header>
+          <figure class="figure-frame">
+            <img src="slides/images/slide09_coverage_curve.png" alt="Population share within 400 m walking distance for k = 1 to 20 sites across siting models versus observed Vinted Go and random selection, plus an in-boundary k = 7 fair check." loading="lazy">
+          </figure>
+        </section>
+
+        <!-- Slide 10: Observed vs Walking-Optimized -->
+        <section class="slide slide-figure" data-slide="10" data-title="Observed vs. Walking-Optimized">
+          <header class="slide-head">
+            <h2><strong>Observed</strong> <span class="sub">vs.</span> <strong>Walking-Optimized Siting</strong></h2>
+          </header>
+          <figure class="figure-frame">
+            <img src="slides/images/slide10_observed_vs_optimized.png" alt="Side-by-side 400 m walkshed maps comparing Observed Vinted Go (25.3% covered) against Walking-Optimized p-median siting (74.5% covered) at 17 sites." loading="lazy">
+          </figure>
+        </section>
+
+        <!-- Slide 11: Interactive Map Jump -->
+        <section class="slide slide-cta" data-slide="11" data-title="Explore the Interactive Map">
+          <div class="cta-center">
+            <p class="cta-prompt">Can’t fully understand? Don’t worry!</p>
+            <a class="jump-button" id="jumpToMap" href="./map/">
+              <span>Let’s see</span>
+              <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4.5 10h11m-4.5-4.5L15.5 10 11 14.5"/></svg>
+            </a>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Compact floating navigation bar -->
+    <nav class="deck-bar" aria-label="Slide navigation">
+      <div class="bar-group">
+        <button type="button" class="icon-btn" id="prevBtn" aria-label="Previous slide" title="Previous slide (←)">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M12.5 5 7.5 10l5 5"/></svg>
+        </button>
+        <button type="button" class="counter-btn" id="overviewBtn" aria-expanded="false" aria-controls="overviewModal" title="Slide overview (G)">
+          <span id="slideCounter">01 / 11</span>
+        </button>
+        <button type="button" class="icon-btn" id="nextBtn" aria-label="Next slide" title="Next slide (→ or Space)">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7.5 5 12.5 10l-5 5"/></svg>
+        </button>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="bar-group">
+        <button type="button" class="icon-btn" id="gridBtn" aria-label="All slides" title="All slides (G)">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><rect x="3" y="3.5" width="5.5" height="5.5" rx="1"/><rect x="11.5" y="3.5" width="5.5" height="5.5" rx="1"/><rect x="3" y="11" width="5.5" height="5.5" rx="1"/><rect x="11.5" y="11" width="5.5" height="5.5" rx="1"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="fullscreenBtn" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3.5 7.5v-4h4M16.5 7.5v-4h-4M3.5 12.5v4h4M16.5 12.5v4h-4"/></svg>
+        </button>
+        <span class="bar-sep" aria-hidden="true"></span>
+        <a class="map-pill" href="./map/" title="Open the interactive University City pickup access map">
+          <span>Interactive Map</span>
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 14 14 6m0 0H7.5M14 6v6.5"/></svg>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Slide Overview Modal -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="Slide overview" hidden>
+    <div class="overview-backdrop" id="overviewBackdrop"></div>
+    <div class="overview-panel">
+      <div class="overview-header">
+        <h2>Slides · PICK</h2>
+        <button type="button" class="icon-btn" id="overviewClose" aria-label="Close overview">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg>
+        </button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+
+  <script src="slides/slides.js" defer></script>
+</body>
+</html>
